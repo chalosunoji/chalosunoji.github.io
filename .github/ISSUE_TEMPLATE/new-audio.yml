@@ -1,0 +1,49 @@
+name: Add a new audio
+description: Puts a new audio on the website and makes its YouTube video.
+title: "New audio"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **First** upload one audio and one picture here: [open the upload page](https://github.com/chalosunoji/chalosunoji.github.io/upload/main/inbox). Then fill in this form.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Dharti ke raaz
+        - Shareer aur dimag ki duniya
+        - Prakriti aur hum
+        - Waqt ka khel
+        - Zindagi ke sawaal
+        - Hairaan karne wale sawaal
+    validations:
+      required: true
+  - type: input
+    id: title_hi
+    attributes:
+      label: Title in Hindi
+      description: "Short and simple. Example: गहरे समंदर के अनोखे जीव"
+    validations:
+      required: true
+  - type: input
+    id: title_en
+    attributes:
+      label: Title in English letters
+      description: "The same title. Example: Gehre samandar ke anokhe jeev"
+    validations:
+      required: true
+  - type: input
+    id: line_hi
+    attributes:
+      label: One-line question in Hindi
+      description: "What will the listener find out? Example: प्लास्टिक हमारे शरीर के अंदर कैसे पहुँचा?"
+    validations:
+      required: true
+  - type: input
+    id: line_en
+    attributes:
+      label: One-line question in English letters
+      description: "The same question. Example: Plastic hamare shareer ke andar kaise pahuncha?"
+    validations:
+      required: true

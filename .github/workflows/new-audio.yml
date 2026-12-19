@@ -1,0 +1,67 @@
+# Runs when the "Add a new audio" form is sent, or "retry" is written under it.
+name: Add a new audio
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+  issues: write
+  pages: write
+jobs:
+  add:
+    concurrency: new-audio
+    # Anyone can open a form on a public repository, so only these accounts are obeyed.
+    if: >-
+      contains(fromJSON('["chalosunoji", "kokiljaidka"]'), github.event.sender.login) &&
+      contains(fromJSON('["chalosunoji", "kokiljaidka"]'), github.event.issue.user.login) &&
+      github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+      (github.event_name == 'issues' || startsWith(github.event.comment.body, 'retry') || startsWith(github.event.comment.body, 'Retry') || startsWith(github.event.comment.body, 'RETRY'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - name: Choose a work folder
+        run: echo "OUT=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
+      - name: Say that it has started
+        run: gh issue comment "$ISSUE" --body "Working on it. This takes about 10 minutes. The answer will appear here."
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Install the audio tool and Hindi font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core
+          printf '#!/bin/sh\nexec google-chrome --no-sandbox "$@"\n' > "$RUNNER_TEMP/chrome"
+          chmod +x "$RUNNER_TEMP/chrome"
+      - name: Make the page and the video
+        run: CHROME="$RUNNER_TEMP/chrome" python3 tools/add_audio.py "$GITHUB_EVENT_PATH" "$OUT"
+      - name: Publish
+        run: |
+          [ -f "$OUT/reply.md" ] || exit 0
+          code=$(cat "$OUT/code"); stem=$(cat "$OUT/stem")
+          gh release delete "$code" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$code" "$OUT/$stem.mp4" "$OUT/$stem.jpg" --title "$code: files for YouTube" --notes "Video and thumbnail, ready to upload to YouTube."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A audio img inbox listen roman.js '*.html'
+          git commit -qm "Add audio $stem"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          touch "$OUT/published"
+          gh api -X POST "repos/$GH_REPO/pages/builds" || true
+      - name: Answer on the form
+        if: always()
+        run: |
+          if [ -f "$OUT/published" ]; then
+            gh issue comment "$ISSUE" --body-file "$OUT/reply.md"
+            gh issue close "$ISSUE"
+          elif [ -f "$OUT/problem.md" ]; then
+            gh issue comment "$ISSUE" --body-file "$OUT/problem.md"
+          else
+            gh issue comment "$ISSUE" --body "Something went wrong on our side, not yours. Nothing was added to the website. Write **retry** in the comment box and click **Comment**. If it fails again, please tell Kokil."
+          fi
