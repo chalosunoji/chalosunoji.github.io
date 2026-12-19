@@ -135,7 +135,8 @@ def main(event, out):
     others = [s for s in pages if s[0] != letter]
     nexts = [same[-1], others[sum(map(ord, stem)) % len(others)]]
     page = sub1(r'(<ul class="next"[^>]*>).*?</ul>', '<ul class="next" aria-labelledby="next">\n' + "".join(
-        f'      <li><a href="{s}.html">{e(heading(pages[s]))}</a></li>\n' for s in nexts) + "    </ul>", page)
+        f'      <li><a href="{s}.html"><img src="../img/{s[:3]}.jpg" width="240" height="240" alt="" loading="lazy">'
+        f'<span>{e(heading(pages[s]))}</span></a></li>\n' for s in nexts) + "    </ul>", page)
 
     cat_file, index, roman = ROOT / f"{cat_page}.html", ROOT / "index.html", ROOT / "roman.js"
     cat_text = cat_file.read_text(encoding="utf-8")
