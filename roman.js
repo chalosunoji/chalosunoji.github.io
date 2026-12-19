@@ -8,7 +8,6 @@
     "आज क्या सुनोगे?": "Aaj kya sunoge?",
     "नीचे से कुछ भी चुनो और सुनो।": "Neeche se kuch bhi chuno aur suno.",
     "कोई भी एक सुनाओ": "Koi bhi ek sunao",
-    "सबके लिए मुफ़्त। कोई विज्ञापन नहीं। कोई रजिस्ट्रेशन नहीं।": "Sabke liye muft. Koi vigyapan nahin. Koi registration nahin.",
     "अब यह सुनो": "Ab yeh suno",
     "डाउनलोड करो": "Download karo",
     "यूट्यूब पर सुनो": "YouTube par suno",
@@ -63,13 +62,8 @@
     "गहरे समंदर में बहुत अँधेरा है। वहाँ जीव कैसे रहते हैं?": "Gehre samandar mein bahut andhera hai. Wahan jeev kaise rehte hain?",
     "नदियाँ और जंगल आपस में कैसे जुड़े हैं?": "Nadiyan aur jungle aapas mein kaise jude hain?",
     "क्या दिमाग़ वक़्त में आगे-पीछे जा सकता है?": "Kya dimag waqt mein aage-peeche ja sakta hai?",
-    "सेब लाल दिखता है। पर क्या वह सच में लाल है?": "Seb laal dikhta hai. Par kya woh sach mein laal hai?",
+    "सेब लाल दिखता है। पर क्या वह सच में लाल है?": "Seb laal dikhta hai. Par kya woh sach mein laal hai?"
 
-    "संपर्क:": "Sampark:",
-    "सभी ऑडियो": "Sabhi audio",
-    "से बने हैं। लिखी हुई बातें और चित्र": "se bane hain. Likhi hui baatein aur chitra",
-    "ऐप्स से बने हैं।": "apps se bane hain.",
-    "सुनो और बाँटो, पर बेचो मत।": "Suno aur baanto, par becho mat."
   };
   var map = {}, k;
   for (k in ROMAN) map[k.normalize("NFC")] = ROMAN[k];
