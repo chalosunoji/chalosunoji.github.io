@@ -2,7 +2,7 @@
    No cookies and no personal details. While CODE is empty, nothing is loaded or sent.
    CODE is the first part of your GoatCounter address: CODE.goatcounter.com */
 (function () {
-  var CODE = "chalosuno";
+  var CODE = "chalosunoji";
   if (!CODE) return;
   var s = document.createElement("script");
   s.async = true;

@@ -3,7 +3,7 @@
    and remembers a switch to Hindi script on this device only. New Hindi text needs a line here. */
 (function () {
   var ROMAN = {
-    "चलो सुनो": "Chalo Suno",
+    "चलो सुनो जी": "Chalo Suno Ji",
     "आप यहाँ हैं": "Aap yahan hain",
     "आज क्या सुनोगे?": "Aaj kya sunoge?",
     "नीचे से कुछ भी चुनो और सुनो।": "Neeche se kuch bhi chuno aur suno.",

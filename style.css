@@ -57,7 +57,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible, audio:focus-visibl
 .skip:focus { left: 0; z-index: 10; }
 
 .site-name { font-weight: 700; font-size: 1.1rem; margin: 0; padding: 0.75rem 0; }
-.site-name a { text-decoration: none; }
+.site-name a { text-decoration: none; display: inline-block; }
+.site-name img { display: block; width: auto; height: 3.4rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* read aloud, not shown */
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
 .switch {
   min-height: 3rem; padding: 0.4rem 1rem;
