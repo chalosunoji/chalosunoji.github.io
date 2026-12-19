@@ -77,7 +77,7 @@
   function roman(text) {
     return text.split(" | ").map(function (part) {
       var s = part.trim().normalize("NFC");
-      var tail = /^(.*?)(\?| \(MP3.*\)| CURIOUS MINDS)$/.exec(s);
+      var tail = /^(.*?)(\?| \(MP3.*\))$/.exec(s);
       var out = map[s] || (tail && map[tail[1]] && map[tail[1]] + tail[2]);
       return out ? part.replace(part.trim(), out) : part;
     }).join(" | ");
