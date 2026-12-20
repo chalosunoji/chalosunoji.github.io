@@ -1,6 +1,8 @@
 /* Switch the whole site between Devanagari and Roman Hindi.
    The pages are written in Devanagari; this shows the Roman text below by default
-   and remembers a switch to Hindi script on this device only. New Hindi text needs a line here. */
+   and remembers a switch to Hindi script on this device only. New Hindi text needs a line here.
+   Only the eye gets Roman: screen readers are always given the Devanagari, which a Hindi
+   voice reads properly. So labels, the page title and the page language stay Hindi. */
 (function () {
   var ROMAN = {
     "चलो सुनो जी": "Chalo Suno Ji",
@@ -70,32 +72,36 @@
   for (k in ROMAN) map[k.normalize("NFC")] = ROMAN[k];
 
   function roman(text) {
-    return text.split(" | ").map(function (part) {
-      var s = part.trim().normalize("NFC");
-      var tail = /^(.*?)(\?| \(MP3.*\))$/.exec(s);
-      var out = map[s] || (tail && map[tail[1]] && map[tail[1]] + tail[2]);
-      return out ? part.replace(part.trim(), out) : part;
-    }).join(" | ");
+    var s = text.trim().normalize("NFC"), out = map[s];
+    if (!out && s.slice(-1) === "?" && map[s.slice(0, -1)]) out = map[s.slice(0, -1)] + "?";
+    return out;
+  }
+  function span(name, text) {
+    var el = document.createElement("span");
+    el.className = name;
+    if (text) el.textContent = text;
+    return el;
   }
 
   var button = document.getElementById("script-switch");
   var HINDI = /[\u0900-\u097F]/, items = [], on = false;
   var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node;
   while ((node = walker.nextNode())) {
-    if (HINDI.test(node.data) && !button.contains(node) && node.parentNode.nodeName !== "SCRIPT")
-      items.push({ node: node, hindi: node.data });
+    var parent = node.parentNode, text = HINDI.test(node.data) && roman(node.data);
+    if (!text || button.contains(node) || parent.nodeName === "SCRIPT" || parent.className === "sr") continue;
+    var both = span("both"), seen = span("seen", text), heard = span("heard", node.data.trim());
+    seen.setAttribute("aria-hidden", "true");
+    both.appendChild(seen);
+    both.appendChild(heard);
+    items.push({ hindi: node, both: both });
   }
-  var labelled = [].slice.call(document.querySelectorAll("[aria-label]")).map(function (el) {
-    return { el: el, hindi: el.getAttribute("aria-label") };
-  });
-  var title = document.title;
 
   function show(useRoman) {
+    items.forEach(function (i) {
+      var old = useRoman ? i.hindi : i.both, now = useRoman ? i.both : i.hindi;
+      if (old.parentNode) old.parentNode.replaceChild(now, old);
+    });
     on = useRoman;
-    items.forEach(function (i) { i.node.data = on ? roman(i.hindi) : i.hindi; });
-    labelled.forEach(function (i) { i.el.setAttribute("aria-label", on ? roman(i.hindi) : i.hindi); });
-    document.title = on ? roman(title) : title;
-    document.documentElement.lang = on ? "hi-Latn" : "hi";
     button.lang = on ? "hi" : "en";
     button.textContent = on ? "हिंदी अक्षरों में पढ़ो" : "Hindi in English letters";
   }

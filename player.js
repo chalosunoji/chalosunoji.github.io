@@ -8,11 +8,12 @@
   var get = function (id) { return document.getElementById(id); }, now = rows[0];
 
   function words() {
-    get("now").textContent = now.querySelector(".t").textContent;
-    get("about").textContent = now.querySelector(".q").textContent;
+    get("now").innerHTML = now.querySelector(".t").innerHTML; // seen and heard text, see roman.js
+    get("about").innerHTML = now.querySelector(".q").innerHTML;
+    var title = now.querySelector(".t .seen") || now.querySelector(".t");
     if ("mediaSession" in navigator && window.MediaMetadata)
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: get("now").textContent, artist: "Chalo Suno Ji",
+        title: title.textContent, artist: "Chalo Suno Ji",
         artwork: [{ src: get("picture").src, sizes: "600x600", type: "image/jpeg" }]
       });
   }
