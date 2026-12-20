@@ -92,6 +92,9 @@ p { margin: 0 0 1rem; }
 }
 .btn.quiet { background: transparent; color: var(--text); border-color: var(--line); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.25rem 0 0; }
+/* WhatsApp: a little darker than its own green, so the icon is easy to see */
+.wa { display: flex; align-items: center; justify-content: center; width: 3.9rem; min-height: 3.5rem; border-radius: 0.5rem; background: #128c4a; }
+.wa img { display: block; width: 2rem; height: 2rem; }
 
 /* Six doors */
 .doors { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }

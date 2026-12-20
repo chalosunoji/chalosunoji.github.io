@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_videos as mv
+import share
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/chalosunoji/chalosunoji.github.io"
@@ -170,6 +171,10 @@ def main(event, out):
     mv.make_video(ep, card, out / f"{stem}.mp4")
     if not ffmpeg("-i", card, "-q:v", "3", out / f"{stem}.jpg"):
         raise RuntimeError("thumbnail failed")
+    (ROOT / "img" / "share").mkdir(exist_ok=True)
+    if not ffmpeg("-i", card, "-vf", "scale=1200:675", "-pix_fmt", "yuvj420p", "-q:v", "4", ROOT / "img" / "share" / f"{code}.jpg"):
+        raise RuntimeError("link preview picture failed")
+    share.update(listen / f"{stem}.html")
     text = mv.upload_text(ep)
     yt_title = re.search(r"TITLE\n(.*)", text)[1]
     description = text.split("DESCRIPTION\n", 1)[1].strip()

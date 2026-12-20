@@ -10,6 +10,7 @@
     "कोई भी एक सुनाओ": "Koi bhi ek sunao",
     "अब यह सुनो": "Ab yeh suno",
     "डाउनलोड करो": "Download karo",
+    "WhatsApp पर भेजो": "WhatsApp par bhejo",
     "यूट्यूब पर सुनो": "YouTube par suno",
     "ऑडियो नहीं चल रहा? नीचे से डाउनलोड करो।": "Audio nahin chal raha? Neeche se download karo.",
 
