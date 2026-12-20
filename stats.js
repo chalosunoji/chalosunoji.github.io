@@ -10,17 +10,17 @@
   s.setAttribute("data-goatcounter", "https://" + CODE + ".goatcounter.com/count");
   document.body.appendChild(s);
 
-  var name = location.pathname.split("/").pop().replace(".html", "") || "home";
-  function count(what) {
+  function file(address) { return address.split("#")[0].split("/").pop().replace(/\.(html|mp3)$/, ""); }
+  function count(what, name) {
     if (window.goatcounter && window.goatcounter.count)
       window.goatcounter.count({ path: what + "/" + name, title: what + ": " + name, event: true });
   }
-  var whatsapp = document.querySelector("a.wa");
-  if (whatsapp) whatsapp.addEventListener("click", function () { count("whatsapp"); });
-  var download = document.querySelector("a[download]"), audio = document.querySelector("audio");
-  if (download) download.addEventListener("click", function () { count("download"); });
-  if (audio) audio.addEventListener("play", function once() {
-    audio.removeEventListener("play", once);
-    count("play");
+  var whatsapp = document.querySelector("a.wa"), download = document.querySelector("a[download]"), audio = document.querySelector("audio");
+  if (whatsapp) whatsapp.addEventListener("click", function () { count("whatsapp", file(location.pathname) || "home"); });
+  if (download) download.addEventListener("click", function () { count("download", file(download.href)); });
+  var played = {}; // each audio counts once per visit to the page
+  if (audio) audio.addEventListener("play", function () {
+    var name = file(audio.src);
+    if (!played[name]) { played[name] = true; count("play", name); }
   });
 })();

@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chalo Suno Ji">
 <meta property="og:title" content="Zindagi ke sawaal | Chalo Suno Ji">
-<meta property="og:description" content="Zara ruk kar socho.">
+<meta property="og:description" content="Kya hum bahut tez bhaag rahe hain? Chalo, zara ruk kar sunein.">
 <meta property="og:url" content="https://chalosunoji.github.io/life.html">
 <meta property="og:image" content="https://chalosunoji.github.io/img/life.jpg">
 <link rel="icon" href="img/icon.png">
@@ -22,13 +22,33 @@
   </div>
   <nav aria-label="आप यहाँ हैं" class="crumbs"><a href="index.html" lang="en">Home</a></nav>
 
-  <main id="main">
+  <main id="main" class="category">
     <h1>ज़िंदगी के सवाल</h1>
     <p class="lead">ज़रा रुककर सोचो।</p>
-    <img class="cover wide" src="img/life.jpg" width="540" height="360" alt="">
-    <ul class="doors audios">
-      <li><a class="d-life" href="listen/L01_Aadhunik_Jeevan_Vanaprastha.html"><img src="img/L01.jpg" width="240" height="240" alt="" loading="lazy"><span>भागती ज़िंदगी में ज़रा रुकना</span></a></li>
-    </ul>
+    <div id="player" class="player" hidden>
+      <img id="picture" class="cover" width="600" height="600" alt="">
+      <div class="bar">
+        <h2 id="now"></h2>
+        <audio controls controlslist="nodownload" preload="none" aria-labelledby="now"></audio>
+      </div>
+      <div class="more">
+        <p id="about"></p>
+        <div class="actions">
+          <a id="download" class="btn" href="" download>डाउनलोड करो<span id="size"></span></a>
+          <a id="youtube" class="btn quiet" href="" rel="noopener" hidden>यूट्यूब पर सुनो</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="list">
+      <div class="list-top">
+        <h2 id="all">सारे ऑडियो</h2>
+        <a class="wa" href="https://wa.me/?text=%F0%9F%8E%A7%20%2AZindagi%20ke%20sawaal%2A%0AKya%20hum%20bahut%20tez%20bhaag%20rahe%20hain%3F%20Chalo%2C%20zara%20ruk%20kar%20sunein.%0A%0AMazedaar%20Hindi%20audio%2C%20bilkul%20muft%3A%0A%E2%AD%90%20Bhaagti%20zindagi%20mein%20zara%20rukna%0A%0A%E2%96%B6%EF%B8%8F%20Yahan%20suno%3A%20https%3A//chalosunoji.github.io/life.html" target="_blank" rel="noopener" aria-label="WhatsApp पर भेजो"><img src="img/whatsapp.svg" width="32" height="32" alt=""></a>
+      </div>
+      <ul class="playlist" aria-labelledby="all">
+      <li><a class="play" href="audio/L01_Aadhunik_Jeevan_Vanaprastha.mp3" data-mb="11"><img src="img/L01.jpg" width="240" height="240" alt="" loading="lazy"><span><span class="sr">सुनो:</span> <b class="t">भागती ज़िंदगी में ज़रा रुकना</b> <span class="q">क्या हम बहुत तेज़ भाग रहे हैं? ज़रा रुककर सुनो।</span></span></a></li>
+      </ul>
+    </div>
   </main>
 
   <nav class="cats" aria-labelledby="cats">
@@ -48,6 +68,7 @@
   </footer>
 </div>
 <script src="roman.js"></script>
+<script src="player.js"></script>
 <script src="stats.js"></script>
 </body>
 </html>

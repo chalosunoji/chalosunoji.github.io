@@ -5,7 +5,7 @@
     python3 make_videos.py W01 P03      only these audios
     python3 make_videos.py --no-video   only the cards and upload text
 
-Titles, teasers and categories are read from ../website/listen/*.html, and the
+Titles, teasers and categories are read from the website's category pages, and the
 full-quality audio from the folder above (the website has smaller copies).
 
 Pictures come from art/CODE.svg. To use your own instead, add art/CODE.png or
@@ -28,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 SITE = HERE.parent / "website"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 FFMPEG = os.environ.get("FFMPEG") or shutil.which("ffmpeg")
+PAGES = ["planet", "body", "environment", "time", "life", "wonders"]  # one playlist each
 COLOURS = {"P": "#4fc3a1", "B": "#ff8a80", "E": "#9ccc65", "T": "#b39ddb", "L": "#ffb74d", "W": "#64b5f6"}
 
 CARD = """<!DOCTYPE html><html lang="hi"><meta charset="utf-8"><style>
@@ -57,15 +58,17 @@ def grab(pattern, text, where):
 
 
 def episodes(only):
-    for page in sorted((SITE / "listen").glob("*.html")):
-        code = page.stem.split("_")[0]
-        if only and code not in only:
-            continue
-        t = page.read_text(encoding="utf-8")
-        yield dict(code=code, stem=page.stem,
-                   title=grab(r"<h1>(.*?)</h1>", t, f"title in {page.name}"),
-                   teaser=grab(r'<p class="lead">(.*?)</p>', t, f"teaser in {page.name}"),
-                   category=grab(r'›</span>\s*<a [^>]*>(.*?)</a>', t, f"category in {page.name}"))
+    """Every audio on the website, read from the playlists on the category pages."""
+    found = []
+    for name in PAGES:
+        t = (SITE / f"{name}.html").read_text(encoding="utf-8")
+        category = grab(r"<h1>(.*?)</h1>", t, f"title of {name}.html")
+        for row in re.findall(r'<a class="play".*?</a>', t, re.S):
+            stem = grab(r'href="audio/(.+?)\.mp3"', row, f"audio name in {name}.html")
+            found.append(dict(code=stem[:3], stem=stem, page=name, category=category,
+                              title=grab(r'class="t">(.*?)</b>', row, f"title of {stem}"),
+                              teaser=grab(r'class="q">(.*?)</span>', row, f"question of {stem}")))
+    return [e for e in sorted(found, key=lambda e: e["code"]) if not only or e["code"] in only]
 
 
 def make_card(ep, out):
@@ -122,7 +125,7 @@ def upload_text(ep):
     title = f"{ep['title']} | चलो सुनो जी Chalo Suno Ji | {ep['code']}"
     if len(title) > 100:
         sys.exit(f"{ep['code']}: YouTube title is over 100 characters")
-    link = f"सुनो या डाउनलोड करो: {SITE_URL}listen/{ep['stem']}.html\n\n" if SITE_URL else ""
+    link = f"सुनो या डाउनलोड करो: {SITE_URL}{ep['page']}.html#{ep['code']}\n\n" if SITE_URL else ""
     return f"""===== {ep['stem']}.mp4 =====
 TITLE
 {title}

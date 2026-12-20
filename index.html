@@ -28,9 +28,9 @@
     <p class="lead">नीचे से कुछ भी चुनो और सुनो।</p>
 
     <div class="actions">
-      <!-- Works without JavaScript (goes to the first audio); the script below picks a random one -->
-      <a id="surprise" class="btn" href="listen/W01_Kya_Laal_Seb_Sachmuch_Laal.html">कोई भी एक सुनाओ</a>
-      <a class="wa" href="https://wa.me/?text=%F0%9F%8E%A7%20%E0%A4%9A%E0%A4%B2%E0%A5%8B%20%E0%A4%B8%E0%A5%81%E0%A4%A8%E0%A5%8B%20%E0%A4%9C%E0%A5%80%0AChalo%20Suno%20Ji%0A%0A%E0%A4%AC%E0%A4%9A%E0%A5%8D%E0%A4%9A%E0%A5%8B%E0%A4%82%20%E0%A4%95%E0%A5%87%20%E0%A4%B2%E0%A4%BF%E0%A4%8F%20%E0%A4%AE%E0%A5%81%E0%A4%AB%E0%A4%BC%E0%A5%8D%E0%A4%A4%20%E0%A4%B9%E0%A4%BF%E0%A4%82%E0%A4%A6%E0%A5%80%20%E0%A4%91%E0%A4%A1%E0%A4%BF%E0%A4%AF%E0%A5%8B%3A%0Ahttps%3A//chalosunoji.github.io/" target="_blank" rel="noopener" aria-label="WhatsApp पर भेजो"><img src="img/whatsapp.svg" width="32" height="32" alt=""></a>
+      <!-- Works without JavaScript (goes to one playlist); the script below picks a random one -->
+      <a id="surprise" class="btn" href="wonders.html">कोई भी एक सुनाओ</a>
+      <a class="wa" href="https://wa.me/?text=%F0%9F%8E%A7%20%2AChalo%20Suno%20Ji%2A%0AHimalaya%20kaise%20bana%3F%20Kya%20laal%20seb%20sachmuch%20laal%20hai%3F%20Chalo%2C%20suno%20aur%20socho%21%0A%0ABachchon%20ke%20liye%20mazedaar%20Hindi%20audio%2C%20bilkul%20muft%3A%0A%E2%AD%90%20Dharti%20ke%20raaz%0A%E2%AD%90%20Shareer%20aur%20dimag%20ki%20duniya%0A%E2%AD%90%20Prakriti%20aur%20hum%0A%E2%AD%90%20Waqt%20ka%20khel%0A%E2%AD%90%20Zindagi%20ke%20sawaal%0A%E2%AD%90%20Hairaan%20karne%20wale%20sawaal%0A%0A%E2%96%B6%EF%B8%8F%20Yahan%20suno%3A%20https%3A//chalosunoji.github.io/" target="_blank" rel="noopener" aria-label="WhatsApp पर भेजो"><img src="img/whatsapp.svg" width="32" height="32" alt=""></a>
     </div>
 
     <h2 lang="en">Category</h2>
@@ -54,23 +54,32 @@
 </div>
 
 <script>
-/* "Surprise me": one random audio page. Keep this list in step with the page names in listen/. */
+/* "Surprise me": one random audio, opened in its playlist. */
 (function () {
   var pages = [
-    "P01_Lava_Se_Insaan_Tak", "P02_Prithvi_Ki_Parte_Aur_Himalaya",
-    "P03_Mahadweep_Takkar_Se_Himalaya", "P04_Gehre_Samandar_Ke_Anokhe_Jeev",
-    "P05_Nadiyan_Jungle_Gupt_Network", "B01_Awaaz_Se_Dekhta_Dimag",
-    "B02_Bina_Aankh_Duniya_Dekhna", "B03_Prakash_Aur_Jeevan",
-    "B04_Dimag_Kaise_Banata_Reality", "B05_Drishti_Aur_Mansik_Chitran",
-    "B06_Rozmarra_Rasayan_Aur_Samikaran", "B07_Bina_Dekhe_Dimag_Superpower",
-    "E01_Janwar_Super_Sense_Se_Antariksh", "E02_Insaani_Khoon_Tak_Pahuncha_Plastic", "E03_Jab_Prakriti_Ko_Sambhalne_Ka_Waqt_Na_Mile", "T01_Waqt_Aur_Dimag_Time_Machine",
-    "L01_Aadhunik_Jeevan_Vanaprastha", "W01_Kya_Laal_Seb_Sachmuch_Laal"
+    "planet.html#P01",
+    "planet.html#P02",
+    "planet.html#P03",
+    "planet.html#P04",
+    "planet.html#P05",
+    "body.html#B01",
+    "body.html#B02",
+    "body.html#B03",
+    "body.html#B04",
+    "body.html#B05",
+    "body.html#B06",
+    "body.html#B07",
+    "environment.html#E01",
+    "environment.html#E02",
+    "environment.html#E03",
+    "time.html#T01",
+    "life.html#L01",
+    "wonders.html#W01"
   ];
   var link = document.getElementById("surprise");
   if (!link) return;
   link.addEventListener("click", function () {
-    var pick = pages[Math.floor(Math.random() * pages.length)];
-    link.href = "listen/" + pick + ".html";
+    link.href = pages[Math.floor(Math.random() * pages.length)];
   });
 })();
 </script>

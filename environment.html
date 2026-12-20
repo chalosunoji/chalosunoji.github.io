@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chalo Suno Ji">
 <meta property="og:title" content="Prakriti aur hum | Chalo Suno Ji">
-<meta property="og:description" content="Janwar, aasmaan aur hamari prakriti.">
+<meta property="og:description" content="Janwar aisa kya jaante hain jo hum nahin jaante? Plastic hamare khoon tak kaise pahuncha? Chalo, suno aur socho!">
 <meta property="og:url" content="https://chalosunoji.github.io/environment.html">
 <meta property="og:image" content="https://chalosunoji.github.io/img/environment.jpg">
 <link rel="icon" href="img/icon.png">
@@ -22,15 +22,35 @@
   </div>
   <nav aria-label="आप यहाँ हैं" class="crumbs"><a href="index.html" lang="en">Home</a></nav>
 
-  <main id="main">
+  <main id="main" class="category">
     <h1>प्रकृति और हम</h1>
     <p class="lead">जानवर, आसमान और हमारी प्रकृति।</p>
-    <img class="cover wide" src="img/environment.jpg" width="540" height="360" alt="">
-    <ul class="doors audios">
-      <li><a class="d-env" href="listen/E01_Janwar_Super_Sense_Se_Antariksh.html"><img src="img/E01.jpg" width="240" height="240" alt="" loading="lazy"><span>जानवरों के सुपर सेंस से अंतरिक्ष तक</span></a></li>
-      <li><a class="d-env" href="listen/E02_Insaani_Khoon_Tak_Pahuncha_Plastic.html"><img src="img/E02.jpg" width="240" height="240" alt="" loading="lazy"><span>इंसानी ख़ून तक पहुँचा प्लास्टिक</span></a></li>
-      <li><a class="d-env" href="listen/E03_Jab_Prakriti_Ko_Sambhalne_Ka_Waqt_Na_Mile.html"><img src="img/E03.jpg" width="240" height="240" alt="" loading="lazy"><span>जब प्रकृति को सँभलने का वक़्त न मिले</span></a></li>
-    </ul>
+    <div id="player" class="player" hidden>
+      <img id="picture" class="cover" width="600" height="600" alt="">
+      <div class="bar">
+        <h2 id="now"></h2>
+        <audio controls controlslist="nodownload" preload="none" aria-labelledby="now"></audio>
+      </div>
+      <div class="more">
+        <p id="about"></p>
+        <div class="actions">
+          <a id="download" class="btn" href="" download>डाउनलोड करो<span id="size"></span></a>
+          <a id="youtube" class="btn quiet" href="" rel="noopener" hidden>यूट्यूब पर सुनो</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="list">
+      <div class="list-top">
+        <h2 id="all">सारे ऑडियो</h2>
+        <a class="wa" href="https://wa.me/?text=%F0%9F%8E%A7%20%2APrakriti%20aur%20hum%2A%0AJanwar%20aisa%20kya%20jaante%20hain%20jo%20hum%20nahin%20jaante%3F%20Plastic%20hamare%20khoon%20tak%20kaise%20pahuncha%3F%20Chalo%2C%20suno%20aur%20socho%21%0A%0A3%20mazedaar%20Hindi%20audio%2C%20bilkul%20muft%3A%0A%E2%AD%90%20Janwaron%20ke%20super%20sense%20se%20antariksh%20tak%0A%E2%AD%90%20Insaani%20khoon%20tak%20pahuncha%20plastic%0A%E2%AD%90%20Jab%20prakriti%20ko%20sambhalne%20ka%20waqt%20na%20mile%0A%0A%E2%96%B6%EF%B8%8F%20Yahan%20suno%3A%20https%3A//chalosunoji.github.io/environment.html" target="_blank" rel="noopener" aria-label="WhatsApp पर भेजो"><img src="img/whatsapp.svg" width="32" height="32" alt=""></a>
+      </div>
+      <ul class="playlist" aria-labelledby="all">
+      <li><a class="play" href="audio/E01_Janwar_Super_Sense_Se_Antariksh.mp3" data-mb="10" data-youtube="j_rN51kQdio"><img src="img/E01.jpg" width="240" height="240" alt="" loading="lazy"><span><span class="sr">सुनो:</span> <b class="t">जानवरों के सुपर सेंस से अंतरिक्ष तक</b> <span class="q">कुछ जानवर वह जान लेते हैं जो हम नहीं जान पाते। कैसे?</span></span></a></li>
+      <li><a class="play" href="audio/E02_Insaani_Khoon_Tak_Pahuncha_Plastic.mp3" data-mb="10" data-youtube="MxaQfxIBG0c"><img src="img/E02.jpg" width="240" height="240" alt="" loading="lazy"><span><span class="sr">सुनो:</span> <b class="t">इंसानी ख़ून तक पहुँचा प्लास्टिक</b> <span class="q">प्लास्टिक हमारे शरीर के अंदर कैसे पहुँचा?</span></span></a></li>
+      <li><a class="play" href="audio/E03_Jab_Prakriti_Ko_Sambhalne_Ka_Waqt_Na_Mile.mp3" data-mb="2" data-youtube="_li7zt6V53Q"><img src="img/E03.jpg" width="240" height="240" alt="" loading="lazy"><span><span class="sr">सुनो:</span> <b class="t">जब प्रकृति को सँभलने का वक़्त न मिले</b> <span class="q">क्या प्रकृति को भी आराम चाहिए?</span></span></a></li>
+      </ul>
+    </div>
   </main>
 
   <nav class="cats" aria-labelledby="cats">
@@ -50,6 +70,7 @@
   </footer>
 </div>
 <script src="roman.js"></script>
+<script src="player.js"></script>
 <script src="stats.js"></script>
 </body>
 </html>

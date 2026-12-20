@@ -8,11 +8,11 @@
     "आज क्या सुनोगे?": "Aaj kya sunoge?",
     "नीचे से कुछ भी चुनो और सुनो।": "Neeche se kuch bhi chuno aur suno.",
     "कोई भी एक सुनाओ": "Koi bhi ek sunao",
-    "अब यह सुनो": "Ab yeh suno",
+    "सुनो:": "Suno:",
+    "सारे ऑडियो": "Saare audio",
     "डाउनलोड करो": "Download karo",
     "WhatsApp पर भेजो": "WhatsApp par bhejo",
     "यूट्यूब पर सुनो": "YouTube par suno",
-    "ऑडियो नहीं चल रहा? नीचे से डाउनलोड करो।": "Audio nahin chal raha? Neeche se download karo.",
 
     "धरती के राज़": "Dharti ke raaz",
     "शरीर और दिमाग़ की दुनिया": "Shareer aur dimag ki duniya",

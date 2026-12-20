@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chalo Suno Ji">
 <meta property="og:title" content="Hairaan karne wale sawaal | Chalo Suno Ji">
-<meta property="og:description" content="Jo dikhta hai, kya wahi sach hai?">
+<meta property="og:description" content="Seb laal dikhta hai. Par kya woh sach mein laal hai? Chalo, pata karein!">
 <meta property="og:url" content="https://chalosunoji.github.io/wonders.html">
 <meta property="og:image" content="https://chalosunoji.github.io/img/wonders.jpg">
 <link rel="icon" href="img/icon.png">
@@ -22,13 +22,33 @@
   </div>
   <nav aria-label="आप यहाँ हैं" class="crumbs"><a href="index.html" lang="en">Home</a></nav>
 
-  <main id="main">
+  <main id="main" class="category">
     <h1>हैरान करने वाले सवाल</h1>
     <p class="lead">जो दिखता है, क्या वही सच है?</p>
-    <img class="cover wide" src="img/wonders.jpg" width="540" height="360" alt="">
-    <ul class="doors audios">
-      <li><a class="d-wonder" href="listen/W01_Kya_Laal_Seb_Sachmuch_Laal.html"><img src="img/W01.jpg" width="240" height="240" alt="" loading="lazy"><span>क्या लाल सेब सचमुच लाल है</span></a></li>
-    </ul>
+    <div id="player" class="player" hidden>
+      <img id="picture" class="cover" width="600" height="600" alt="">
+      <div class="bar">
+        <h2 id="now"></h2>
+        <audio controls controlslist="nodownload" preload="none" aria-labelledby="now"></audio>
+      </div>
+      <div class="more">
+        <p id="about"></p>
+        <div class="actions">
+          <a id="download" class="btn" href="" download>डाउनलोड करो<span id="size"></span></a>
+          <a id="youtube" class="btn quiet" href="" rel="noopener" hidden>यूट्यूब पर सुनो</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="list">
+      <div class="list-top">
+        <h2 id="all">सारे ऑडियो</h2>
+        <a class="wa" href="https://wa.me/?text=%F0%9F%8E%A7%20%2AHairaan%20karne%20wale%20sawaal%2A%0ASeb%20laal%20dikhta%20hai.%20Par%20kya%20woh%20sach%20mein%20laal%20hai%3F%20Chalo%2C%20pata%20karein%21%0A%0AMazedaar%20Hindi%20audio%2C%20bilkul%20muft%3A%0A%E2%AD%90%20Kya%20laal%20seb%20sachmuch%20laal%20hai%3F%0A%0A%E2%96%B6%EF%B8%8F%20Yahan%20suno%3A%20https%3A//chalosunoji.github.io/wonders.html" target="_blank" rel="noopener" aria-label="WhatsApp पर भेजो"><img src="img/whatsapp.svg" width="32" height="32" alt=""></a>
+      </div>
+      <ul class="playlist" aria-labelledby="all">
+      <li><a class="play" href="audio/W01_Kya_Laal_Seb_Sachmuch_Laal.mp3" data-mb="6"><img src="img/W01.jpg" width="240" height="240" alt="" loading="lazy"><span><span class="sr">सुनो:</span> <b class="t">क्या लाल सेब सचमुच लाल है?</b> <span class="q">सेब लाल दिखता है। पर क्या वह सच में लाल है?</span></span></a></li>
+      </ul>
+    </div>
   </main>
 
   <nav class="cats" aria-labelledby="cats">
@@ -48,6 +68,7 @@
   </footer>
 </div>
 <script src="roman.js"></script>
+<script src="player.js"></script>
 <script src="stats.js"></script>
 </body>
 </html>
