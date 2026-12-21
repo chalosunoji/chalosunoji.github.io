@@ -10,13 +10,12 @@ body:
     id: category
     attributes:
       label: Category
+      description: It is also put at the top of "Naye audio" by itself.
       options:
         - Dharti ke raaz
         - Shareer aur dimag ki duniya
         - Prakriti aur hum
-        - Waqt ka khel
-        - Zindagi ke sawaal
-        - Hairaan karne wale sawaal
+        - Hairaan karne wale bade sawaal
     validations:
       required: true
   - type: input

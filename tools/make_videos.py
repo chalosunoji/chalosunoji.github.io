@@ -28,7 +28,8 @@ HERE = Path(__file__).resolve().parent
 SITE = HERE.parent / "website"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 FFMPEG = os.environ.get("FFMPEG") or shutil.which("ffmpeg")
-PAGES = ["planet", "body", "environment", "time", "life", "wonders"]  # one playlist each
+# One playlist each, and the letter of new codes on it. wonders.html also has the old T01 and L01.
+PAGES = {"planet": "P", "body": "B", "environment": "E", "wonders": "W"}
 COLOURS = {"P": "#4fc3a1", "B": "#ff8a80", "E": "#9ccc65", "T": "#b39ddb", "L": "#ffb74d", "W": "#64b5f6"}
 
 CARD = """<!DOCTYPE html><html lang="hi"><meta charset="utf-8"><style>
@@ -65,7 +66,7 @@ def episodes(only):
         category = grab(r"<h1>(.*?)</h1>", t, f"title of {name}.html")
         for row in re.findall(r'<a class="play".*?</a>', t, re.S):
             stem = grab(r'href="audio/(.+?)\.mp3"', row, f"audio name in {name}.html")
-            found.append(dict(code=stem[:3], stem=stem, page=name, category=category,
+            found.append(dict(code=stem[:3], stem=stem, page=name, group=PAGES[name], category=category,
                               title=grab(r'class="t">(.*?)</b>', row, f"title of {stem}"),
                               teaser=grab(r'class="q">(.*?)</span>', row, f"question of {stem}")))
     return [e for e in sorted(found, key=lambda e: e["code"]) if not only or e["code"] in only]
@@ -77,7 +78,7 @@ def make_card(ep, out):
         sys.exit(f"Missing picture: art/{ep['code']}.svg (or .png / .jpg)")
     size = 124 if len(ep["title"]) <= 27 else 108
     page = CARD
-    for k, v in {"COLOUR": COLOURS.get(ep["code"][0], "#ffc145"), "SIZE": str(size), "ART": found[0].as_uri(), "LOGO": (HERE / "logo_white.png").as_uri(),
+    for k, v in {"COLOUR": COLOURS.get(ep["group"], "#ffc145"), "SIZE": str(size), "ART": found[0].as_uri(), "LOGO": (HERE / "logo_white.png").as_uri(),
                  "CATEGORY": html.escape(ep["category"]), "TITLE": html.escape(ep["title"]),
                  "DISC_HI": DISCLAIMER_HI, "DISC_EN": DISCLAIMER_EN}.items():
         page = page.replace(k, v)

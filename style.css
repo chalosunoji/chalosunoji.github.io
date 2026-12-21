@@ -10,8 +10,7 @@
   --door-planet: #4fc3a1;
   --door-body: #ff8a80;
   --door-env: #9ccc65;
-  --door-time: #b39ddb;
-  --door-life: #ffb74d;
+  --door-new: #ffc145;
   --door-wonder: #64b5f6;
 }
 @media (prefers-color-scheme: light) {
@@ -26,8 +25,7 @@
     --door-planet: #00796b;
     --door-body: #c62828;
     --door-env: #558b2f;
-    --door-time: #5e35b1;
-    --door-life: #e65100;
+    --door-new: #b26a00;
     --door-wonder: #1565c0;
   }
 }
@@ -104,7 +102,7 @@ p { margin: 0 0 1rem; }
   .home .btn { flex: 1; padding: 0.4rem 0.2rem; display: flex; align-items: center; justify-content: center; text-align: center; }
 }
 
-/* Six doors */
+/* Category doors */
 .doors { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
 .doors a {
   display: block;
@@ -125,11 +123,11 @@ p { margin: 0 0 1rem; }
   font-size: 1.05rem; line-height: 1.45; text-align: center;
 }
 .pictures img { display: block; width: calc(100% + 1rem); height: auto; margin: 0 -0.5rem 0.6rem; }
+.pictures .wide { grid-column: 1 / -1; } /* newest audios: a strip across the top */
 .d-planet { --c: var(--door-planet); }
 .d-body { --c: var(--door-body); }
 .d-env { --c: var(--door-env); }
-.d-time { --c: var(--door-time); }
-.d-life { --c: var(--door-life); }
+.d-new { --c: var(--door-new); }
 .d-wonder { --c: var(--door-wonder); }
 
 /* Category menu at the end of every inner page */
@@ -187,6 +185,7 @@ footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 2px solid var(--lin
 }
 @media (min-width: 64rem) {
   .doors { grid-template-columns: repeat(3, 1fr); }
+  .pictures { grid-template-columns: repeat(4, 1fr); }
 }
 @media (min-width: 50rem) {
   .category { display: grid; grid-template-columns: 20rem 1fr; gap: 0 2.5rem; align-items: start; }

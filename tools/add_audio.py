@@ -21,9 +21,9 @@ PICTURE = {".png", ".jpg", ".jpeg", ".webp"}
 # form choice: (code letter, category page)
 CATEGORIES = {
     "Dharti ke raaz": ("P", "planet"), "Shareer aur dimag ki duniya": ("B", "body"),
-    "Prakriti aur hum": ("E", "environment"), "Waqt ka khel": ("T", "time"),
-    "Zindagi ke sawaal": ("L", "life"), "Hairaan karne wale sawaal": ("W", "wonders"),
+    "Prakriti aur hum": ("E", "environment"), "Hairaan karne wale bade sawaal": ("W", "wonders"),
 }
+OLD_CATEGORIES = {"Waqt ka khel", "Zindagi ke sawaal", "Hairaan karne wale sawaal"}  # merged into the last one
 LABELS = ["Category", "Title in Hindi", "Title in English letters",
           "One-line question in Hindi", "One-line question in English letters"]
 HINDI = re.compile(r"[\u0900-\u097F]")
@@ -45,6 +45,8 @@ def answers(body):
             raise Problem(f'"{label}" is empty. Please edit the form and fill it in.')
         out.append(v)
     cat, *pairs = out
+    if cat in OLD_CATEGORIES:
+        cat = "Hairaan karne wale bade sawaal"
     if cat not in CATEGORIES:
         raise Problem(f"The category was not recognised: {cat}")
     for i, what in ((0, "title"), (2, "question")):
@@ -149,7 +151,7 @@ def main(event, out):
     mv.make_video(ep, card, out / f"{stem}.mp4")
     if not ffmpeg("-i", card, "-q:v", "3", out / f"{stem}.jpg"):
         raise RuntimeError("thumbnail failed")
-    share.update_all()
+    share.update_all(add=code)  # also puts it at the top of new.html
     text = mv.upload_text(ep)
     yt_title = re.search(r"TITLE\n(.*)", text)[1]
     description = text.split("DESCRIPTION\n", 1)[1].strip()

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""WhatsApp button and link preview on the home page and the six category pages.
+"""WhatsApp button and link preview on the home page and every category page,
+and the "Naye audio" page (new.html): the newest audios, copied from their category pages.
 The shared link ends in ?ref=whatsapp, so GoatCounter shows "whatsapp" as where those visitors came from.
 
     python3 tools/share.py      after changing any title or description (safe to rerun)
@@ -7,7 +8,7 @@ The shared link ends in ?ref=whatsapp, so GoatCounter shows "whatsapp" as where 
 The "Add a new audio" form runs this by itself. DESCRIPTION is the catchy text
 of each playlist; code/5_make_whatsapp.py uses the same one.
 """
-import html, re, sys
+import html, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import quote
 
@@ -19,10 +20,10 @@ DESCRIPTION = {
     "planet": "Himalaya kaise bana? Gehre samandar ke andhere mein kaun rehta hai? Chalo, dharti ke raaz sunein!",
     "body": "Kya aankhon ke bina bhi duniya dekhi ja sakti hai? Jo dikhta hai, kya wahi sach hai? Chalo, apne dimag ke raaz kholein!",
     "environment": "Janwar aisa kya jaante hain jo hum nahin jaante? Plastic hamare khoon tak kaise pahuncha? Chalo, suno aur socho!",
-    "time": "Kya dimag waqt mein aage-peeche ja sakta hai? Chalo, dimag ki time machine mein baithein!",
-    "life": "Kya hum bahut tez bhaag rahe hain? Chalo, zara ruk kar sunein.",
-    "wonders": "Seb laal dikhta hai. Par kya woh sach mein laal hai? Chalo, pata karein!",
+    "wonders": "Kya laal seb sach mein laal hai? Kya dimag waqt mein aage-peeche ja sakta hai? Chalo, bade sawaal poochhein!",
+    "new": "Chalo Suno Ji ke sabse naye audio! Suno aur socho.",
 }
+NEWEST = 6  # how many audios new.html keeps
 
 
 def message(page, category, titles, link):
@@ -32,7 +33,46 @@ def message(page, category, titles, link):
     return f"🎧 *{category}*\n{DESCRIPTION[page]}\n\n{n}, bilkul muft:\n{names}\n\n▶️ Yahan suno: {link}"
 
 
-def update(path, eps):
+def newest(add=None):
+    """Rebuild the rows of new.html from the category pages, with `add` (a code) at the top.
+    Returns its audios, newest first."""
+    mv.SITE = ROOT
+    path = ROOT / "new.html"
+    t = path.read_text(encoding="utf-8")
+    codes = re.findall(r'<a class="play" href="audio/([A-Z]\d\d)_', t)
+    if add:
+        codes = [add] + [c for c in codes if c != add]
+    rows = {}
+    for page in mv.PAGES:
+        for row in re.findall(r'^ *<li><a class="play".*?</li>\n', (ROOT / f"{page}.html").read_text(encoding="utf-8"), re.S | re.M):
+            rows[re.search(r'href="audio/([A-Z]\d\d)_', row)[1]] = row
+    codes = [c for c in codes if c in rows][:NEWEST]
+    t, n = re.subn(r'(<ul class="playlist"[^>]*>\n).*?( *</ul>)', lambda m: m[1] + "".join(rows[c] for c in codes) + m[2], t, count=1, flags=re.S)
+    if n != 1:
+        raise RuntimeError("playlist not found in new.html")
+    path.write_text(t, encoding="utf-8")
+    eps = {e["code"]: e for e in mv.episodes(None)}
+    strip(codes[:4])
+    return [eps[c] for c in codes]
+
+
+def strip(codes):
+    """img/new.jpg, the home page's picture for new.html: the newest pictures side by side."""
+    out, note = ROOT / "img" / "new.jpg", ROOT / "img" / "new.txt"  # new.txt: which ones it shows
+    if note.exists() and note.read_text().split() == codes and out.exists():
+        return
+    if not mv.FFMPEG:
+        print("ffmpeg not found, so img/new.jpg was not updated")
+        return
+    ins = [a for c in codes for a in ("-i", str(ROOT / "img" / f"{c}_big.jpg"))]
+    tiles = "".join(f"[{i}]scale=360:360[t{i}];" for i in range(len(codes)))
+    subprocess.run([mv.FFMPEG, "-y", "-loglevel", "error", *ins, "-filter_complex",
+                    tiles + "".join(f"[t{i}]" for i in range(len(codes))) + f"hstack=inputs={len(codes)}" if len(codes) > 1 else "[0]scale=360:360",
+                    "-frames:v", "1", "-q:v", "4", str(out)], check=True)
+    note.write_text(" ".join(codes) + "\n")
+
+
+def update(path, eps, new=None):
     t = path.read_text(encoding="utf-8")
     if path.stem == "index":
         link, picture, head, about = mv.SITE_URL, "img/share/home.jpg", "Chalo Suno Ji | चलो सुनो जी", "Bachchon ke liye muft Hindi audio. Suno aur socho!"
@@ -41,8 +81,8 @@ def update(path, eps):
                 + "\n".join(f"⭐ {c}" for c in dict.fromkeys(mv.roman_title(e["category"]) for p in DESCRIPTION for e in eps if e["page"] == p))
                 + f"\n\n▶️ Yahan suno: {link}?ref=whatsapp")
     else:
-        mine = [e for e in eps if e["page"] == path.stem]
-        category = mv.roman_title(mine[0]["category"])
+        mine = new if path.stem == "new" else [e for e in eps if e["page"] == path.stem]
+        category = mv.roman_title(re.search(r"<h1>(.*?)</h1>", t)[1])
         link, picture, head, about = f"{mv.SITE_URL}{path.name}", f"img/{path.stem}.jpg", f"{category} | Chalo Suno Ji", DESCRIPTION[path.stem]
         text = message(path.stem, category, [mv.roman_title(e["title"]) for e in mine], link + "?ref=whatsapp")
     if not (ROOT / picture).exists():
@@ -56,13 +96,14 @@ def update(path, eps):
     path.write_text(t, encoding="utf-8")
 
 
-def update_all():
+def update_all(add=None):
     mv.SITE = ROOT
     eps = list(mv.episodes(None))
+    new = newest(add)
     for name in ["index", *DESCRIPTION]:
-        update(ROOT / f"{name}.html", eps)
+        update(ROOT / f"{name}.html", eps, new)
+    return len(DESCRIPTION) + 1
 
 
 if __name__ == "__main__":
-    update_all()
-    print("7 pages updated")
+    print(update_all(), "pages updated")
