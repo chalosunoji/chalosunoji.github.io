@@ -4,7 +4,7 @@ Website: https://chalosunoji.github.io/
 
 ## Add a new audio
 
-1. [Upload the files](https://github.com/chalosunoji/chalosunoji.github.io/upload/main/inbox): drag in **one audio and one picture**, wait until both names appear, then click **Commit changes**. Each file must be under 25 MB.
+1. [Upload the files](https://github.com/chalosunoji/chalosunoji.github.io/upload/main/inbox): drag in **one audio and one picture**. The audio can be an MP3, or an MP4 video: only its sound is used. Then wait until both names appear, then click **Commit changes**. Each file must be under 25 MB.
 2. [Fill in the form](https://github.com/chalosunoji/chalosunoji.github.io/issues/new?template=new-audio.yml) and click **Create**.
 3. Wait about 10 minutes. The answer appears on the same page, with the link to the audio on the website and everything needed for YouTube.
 

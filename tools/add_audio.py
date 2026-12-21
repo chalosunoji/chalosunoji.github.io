@@ -16,7 +16,7 @@ import share
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/chalosunoji/chalosunoji.github.io"
-AUDIO = {".mp3", ".m4a", ".wav", ".aac", ".ogg"}
+AUDIO = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".mp4", ".m4v", ".mov", ".webm"}  # only the sound of a video is used
 PICTURE = {".png", ".jpg", ".jpeg", ".webp"}
 # form choice: (code letter, category page)
 CATEGORIES = {
@@ -87,7 +87,7 @@ def main(event, out):
     room = 100 - len(f" | चलो सुनो जी Chalo Suno Ji | {letter}00")
     if len(title) > room:
         raise Problem(f"The Hindi title is too long for YouTube. It has {len(title)} characters and can have {room}.")
-    audio = one_file(AUDIO, "audio", "MP3, M4A or WAV")
+    audio = one_file(AUDIO, "audio", "MP3, MP4 or WAV")
     picture = one_file(PICTURE, "picture", "PNG or JPG")
 
     mv.SITE = ROOT
@@ -108,7 +108,7 @@ def main(event, out):
     mp3, thumb = work / "site.mp3", work / "site.jpg"
     if not ffmpeg("-i", audio, "-map", "0:a:0", "-ac", "1", "-b:a", "64k", "-map_metadata", "-1",
                   "-metadata", f"title={title}", "-metadata", "artist=चलो सुनो जी", mp3):
-        raise Problem(f"The audio could not be opened: {audio.name}. Please upload it again as an MP3.")
+        raise Problem(f"The audio could not be opened: {audio.name}. If it is a video, check that it has sound. Or upload it again as an MP3.")
     art = work / "y" / "art" / f"{code}.png"
     big = work / "big.jpg"
     square = lambda n: f"scale={n}:{n}:force_original_aspect_ratio=increase,crop={n}:{n}"
