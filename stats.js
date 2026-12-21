@@ -1,9 +1,12 @@
 /* Anonymous counts with GoatCounter: page visits, plays, downloads and WhatsApp taps.
+   Visits from a shared WhatsApp link show "whatsapp" as where they came from.
    No cookies and no personal details. While CODE is empty, nothing is loaded or sent.
    CODE is the first part of your GoatCounter address: CODE.goatcounter.com */
 (function () {
   var CODE = "chalosunoji";
   if (!CODE) return;
+  // The page name without "?ref=whatsapp": GoatCounter reads that part as where the visitor came from.
+  window.goatcounter = { path: location.pathname || "/" };
   var s = document.createElement("script");
   s.async = true;
   s.src = "https://gc.zgo.at/count.js";

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """WhatsApp button and link preview on the home page and the six category pages.
+The shared link ends in ?ref=whatsapp, so GoatCounter shows "whatsapp" as where those visitors came from.
 
     python3 tools/share.py      after changing any title or description (safe to rerun)
 
@@ -38,12 +39,12 @@ def update(path, eps):
         text = ("🎧 *Chalo Suno Ji*\nHimalaya kaise bana? Kya laal seb sachmuch laal hai? Chalo, suno aur socho!\n\n"
                 "Bachchon ke liye mazedaar Hindi audio, bilkul muft:\n"
                 + "\n".join(f"⭐ {c}" for c in dict.fromkeys(mv.roman_title(e["category"]) for p in DESCRIPTION for e in eps if e["page"] == p))
-                + f"\n\n▶️ Yahan suno: {link}")
+                + f"\n\n▶️ Yahan suno: {link}?ref=whatsapp")
     else:
         mine = [e for e in eps if e["page"] == path.stem]
         category = mv.roman_title(mine[0]["category"])
         link, picture, head, about = f"{mv.SITE_URL}{path.name}", f"img/{path.stem}.jpg", f"{category} | Chalo Suno Ji", DESCRIPTION[path.stem]
-        text = message(path.stem, category, [mv.roman_title(e["title"]) for e in mine], link)
+        text = message(path.stem, category, [mv.roman_title(e["title"]) for e in mine], link + "?ref=whatsapp")
     if not (ROOT / picture).exists():
         raise RuntimeError(f"missing {picture}")
     tags = [("type", "website"), ("site_name", "Chalo Suno Ji"), ("title", head), ("description", about), ("url", link), ("image", mv.SITE_URL + picture)]
