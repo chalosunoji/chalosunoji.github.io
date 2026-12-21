@@ -65,8 +65,9 @@
     "गहरे समंदर में बहुत अँधेरा है। वहाँ जीव कैसे रहते हैं?": "Gehre samandar mein bahut andhera hai. Wahan jeev kaise rehte hain?",
     "नदियाँ और जंगल आपस में कैसे जुड़े हैं?": "Nadiyan aur jungle aapas mein kaise jude hain?",
     "क्या दिमाग़ वक़्त में आगे-पीछे जा सकता है?": "Kya dimag waqt mein aage-peeche ja sakta hai?",
-    "सेब लाल दिखता है। पर क्या वह सच में लाल है?": "Seb laal dikhta hai. Par kya woh sach mein laal hai?"
-
+    "सेब लाल दिखता है। पर क्या वह सच में लाल है?": "Seb laal dikhta hai. Par kya woh sach mein laal hai?",
+    "हर बूँद की वापसी मेरी जल प्रतिज्ञा": "Har Boond Ki Vapasi My Pledge",
+    "हर बूँद की वापसी?": "How to Conserve Water?"
   };
   var map = {}, k;
   for (k in ROMAN) map[k.normalize("NFC")] = ROMAN[k];
