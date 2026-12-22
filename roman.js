@@ -72,7 +72,8 @@
     "सेब लाल दिखता है। पर क्या वह सच में लाल है?": "Seb laal dikhta hai. Par kya woh sach mein laal hai?",
     "हर बूँद की वापसी मेरी जल प्रतिज्ञा": "Har Boond Ki Vapasi My Pledge",
     "हर बूँद की वापसी?": "How to Conserve Water?",
-    "प्लास्टिक का सफ़र और नया रास्ता": "Plastic Ka Safar Aur Naya Raasta"
+    "प्लास्टिक का सफ़र और नया रास्ता": "Plastic Ka Safar Aur Naya Raasta",
+    "प्लास्टिक संकट और हमारा रास्ता": "Plastic Sankat Aur Hamara Rasta"
   };
   var map = {}, k;
   for (k in ROMAN) map[k.normalize("NFC")] = ROMAN[k];
