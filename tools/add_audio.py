@@ -30,6 +30,10 @@ HINDI = re.compile(r"[\u0900-\u097F]")
 # For the reply's YouTube steps
 DRIVE = "My Drive > BS NOTEBOOK 8.10.26 > Youtube upload"
 AUDIENCE = "Yes, it's made for kids"
+PROBLEMS_PROMPT = ("This is a transcript of a Hindi audio for children aged 10 and up. Pick 6 to 10 questions it answers. "
+                   "Write each on its own line as the time the answer starts, then the question in simple Roman Hindi, "
+                   "like: 1:17 Patta hara kyon dikhta hai? Use only times that appear in the transcript. "
+                   "Keep it under 800 characters in total.")
 
 
 class Problem(Exception):
@@ -180,13 +184,25 @@ If the new audio is not there yet, try again in 10 minutes.
 
 1. Open https://studio.youtube.com. At the top right, check that the channel is **Chalo Suno Ji**.
 2. Click **Create** (top right), then **Upload videos**, then **Select files**. Choose the video **{stem}.mp4**.
-3. **Title:** delete what YouTube wrote in the box. Copy the title below (click the copy button at the right of the grey box) and paste it.
-4. **Description:** copy the description below and paste it.
+
+**Page 1: Details**
+
+3. **Title (required):** YouTube puts the file name here. Delete it all. Then copy the **Title** from the bottom of this page (the copy button is at the right of the grey box) and paste it here.
+4. **Description:** copy the **Description** from the bottom of this page and paste it here.
 5. **Thumbnail:** click **Upload file** and choose **{stem}.jpg**.
-6. **Playlists:** tick **{ep['category']}**, then click **Done**.
+6. **Playlists:** click it, tick **{ep['category']}**, then click **Done**.
 7. **Audience:** choose **{AUDIENCE}**.
-8. Click **Next** three times. On the **Visibility** page choose **Public**, then click **Publish**.
-9. Tell Kokil that the video is up. The website then gets its YouTube button.
+8. Click **Show more**. **AI use:** choose **No**. **Category:** choose **Education**, and **Type:** **Concept overview**. Leave **Problems** empty, or see the end of this page.
+9. Click **Next**.
+
+**Page 2: Video elements.** Change nothing. Click **Next**.
+
+**Page 3: Checks.** Wait for "No issues found". Click **Next**.
+
+**Page 4: Visibility**
+
+10. Choose **Public**, then click **Publish**. If YouTube says the video is still processing, click **Publish anyway**.
+11. Tell Kokil that the video is up. The website then gets its YouTube button.
 
 **Title**
 
@@ -199,6 +215,20 @@ If the new audio is not there yet, try again in 10 minutes.
 ```
 {description}
 ```
+
+<details><summary><b>Optional: questions with times (Problems)</b></summary>
+
+Do this after publishing.
+
+1. Open the video on YouTube. Under it, click **...more**, then **Show transcript**. Select all of the transcript and copy it.
+2. Open https://gemini.google.com or ChatGPT. Paste this request, then the transcript:
+
+```
+{PROBLEMS_PROMPT}
+```
+
+3. In YouTube Studio, open the video, click **Show more**, and paste the answer into **Problems**. Click **Save**.
+</details>
 """, encoding="utf-8")
 
 
