@@ -27,6 +27,9 @@ OLD_CATEGORIES = {"Waqt ka khel", "Zindagi ke sawaal", "Hairaan karne wale sawaa
 LABELS = ["Category", "Title in Hindi", "Title in English letters",
           "One-line question in Hindi", "One-line question in English letters"]
 HINDI = re.compile(r"[\u0900-\u097F]")
+# For the reply's YouTube steps
+DRIVE = "My Drive > BS NOTEBOOK 8.10.26 > Youtube upload"
+AUDIENCE = "Yes, it's made for kids"
 
 
 class Problem(Exception):
@@ -165,12 +168,25 @@ def main(event, out):
 **On the website:** {mv.SITE_URL}{cat_page}.html#{code}
 If the new audio is not there yet, try again in 10 minutes.
 
-## For YouTube
+## Step 1: Save the two files in Google Drive
 
-1. [Download the video]({files}/{stem}.mp4)
-2. [Download the thumbnail picture]({files}/{stem}.jpg)
-3. Upload the video at https://studio.youtube.com with the title and description below.
-4. Put it in the playlist: {ep['category']}
+1. Download the video: [{stem}.mp4]({files}/{stem}.mp4)
+2. Download the thumbnail picture: [{stem}.jpg]({files}/{stem}.jpg)
+3. Open https://drive.google.com and go to **{DRIVE}**.
+4. Put the video in the folder **02 Videos**. (Drag it in, or click **New**, then **File upload**.)
+5. Put the thumbnail in the folder **03 Thumbnails**.
+
+## Step 2: Upload to YouTube
+
+1. Open https://studio.youtube.com. At the top right, check that the channel is **Chalo Suno Ji**.
+2. Click **Create** (top right), then **Upload videos**, then **Select files**. Choose the video **{stem}.mp4**.
+3. **Title:** delete what YouTube wrote in the box. Copy the title below (click the copy button at the right of the grey box) and paste it.
+4. **Description:** copy the description below and paste it.
+5. **Thumbnail:** click **Upload file** and choose **{stem}.jpg**.
+6. **Playlists:** tick **{ep['category']}**, then click **Done**.
+7. **Audience:** choose **{AUDIENCE}**.
+8. Click **Next** three times. On the **Visibility** page choose **Public**, then click **Publish**.
+9. Tell Kokil that the video is up. The website then gets its YouTube button.
 
 **Title**
 
