@@ -68,6 +68,7 @@ def answers(body):
 
 
 def one_file(kinds, what, example):
+    (ROOT / "inbox").mkdir(exist_ok=True)  # it may have been deleted by hand
     files = [p for p in sorted((ROOT / "inbox").iterdir()) if p.suffix.lower() in kinds]
     if not files:
         raise Problem(f"There is no {what} in the [upload folder]({REPO}/tree/main/inbox). "
