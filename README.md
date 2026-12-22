@@ -18,4 +18,14 @@ For example a shorter version, with the same title.
 2. [Fill in the replace form](https://github.com/chalosunoji/chalosunoji.github.io/issues/new?template=replace-audio.yml) with the audio's code, such as P05, and click **Create**.
 3. The answer has the new video and the steps for YouTube, including deleting the old video.
 
-Only the Chalo Suno Ji and Kokil accounts can do this, while signed in to GitHub.
+If the form can't find the code, write **retry** and the code in the comment box, like **retry P05**.
+
+## Delete an audio
+
+[Fill in the delete form](https://github.com/chalosunoji/chalosunoji.github.io/issues/new?template=delete-audio.yml) with the audio's code, tick the box, and click **Create**. The answer says how to delete the video on YouTube too.
+
+## YouTube buttons
+
+Every 3 hours GitHub looks at the newest videos on the channel and gives each audio its YouTube button. The code in the video's title (like P05) says which audio it is. If two videos have the same code, the newer one is used.
+
+Only the Chalo Suno Ji and Kokil accounts can use these forms, while signed in to GitHub.

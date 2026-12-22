@@ -125,7 +125,7 @@ def youtube_steps(stem, code, ep, text, drive_extra="", publish_extra=""):
 **Page 4: Visibility**
 
 10. Choose **Public**, then click **Publish**. If YouTube says the video is still processing, click **Publish anyway**.
-11. Tell Kokil that the video is up. The website then gets its YouTube button.
+11. That's all. Within a few hours the website finds the video by itself and shows its YouTube button.
 
 {publish_extra}**Title**
 
@@ -155,10 +155,27 @@ Do this after publishing.
 """
 
 
+def which_audio(body, comment, label, what):
+    """The audio a replace or delete form is about: its code (like P05) in the form, or else in the comment."""
+    mv.SITE = ROOT
+    eps = {ep["code"]: ep for ep in mv.episodes(None)}
+    got = re.search(rf"^### {label}\s*\n(.*?)(?=^### |\Z)", body.replace("\r", ""), re.M | re.S)
+    for text in ((got[1] if got else ""), comment or ""):
+        # also finds it in a file name like E05_Plastic.mp3, or a link like planet.html#P05
+        codes = {c for c in re.findall(r"(?<![A-Z0-9])([A-Z]\d\d)(?!\d)", text.upper()) if c in eps}
+        if len(codes) == 1:
+            return eps[codes.pop()]
+    raise Problem(f"Which audio should be {what}? Its code (such as P05) was not found. "
+                  "Write **retry** and the code in the comment box, like this: **retry P05**, and click **Comment**.")
+
+
 def main(event, out):
-    body = json.loads(Path(event).read_text(encoding="utf-8"))["issue"]["body"] or ""
+    event = json.loads(Path(event).read_text(encoding="utf-8"))
+    body, comment = event["issue"]["body"] or "", (event.get("comment") or {}).get("body", "")
     if re.search(r"^### Audio to replace", body, re.M):
-        return replace(body, out)
+        return replace(which_audio(body, comment, "Audio to replace", "replaced"), out)
+    if re.search(r"^### Audio to delete", body, re.M):
+        return delete(which_audio(body, comment, "Audio to delete", "deleted"), body, out)
     cat, title, title_en, line, line_en = answers(body)
     letter, cat_page = CATEGORIES[cat]
     room = 100 - len(f" | Chalo Suno Ji | {letter}00")  # the YouTube title is the one in English letters
@@ -240,16 +257,8 @@ If the new audio is not there yet, try again in 10 minutes.
 {youtube_steps(stem, code, ep, text)}""", encoding="utf-8")
 
 
-def replace(body, out):
+def replace(ep, out):
     """A new version of an audio already on the website: same title, code and page."""
-    got = re.search(r"^### Audio to replace\s*\n(.*?)(?=^### |\Z)", body.replace("\r", ""), re.M | re.S)[1]
-    codes = set(re.findall(r"\b([A-Z]\d\d)\b", got.upper()))
-    mv.SITE = ROOT
-    eps = {ep["code"]: ep for ep in mv.episodes(None)}
-    if len(codes) != 1 or next(iter(codes)) not in eps:
-        raise Problem("Please write the code of the audio to replace, such as P05. "
-                      "It is at the end of the video's title on YouTube, and at the end of the audio's link on the website.")
-    ep = eps[codes.pop()]
     code, stem = ep["code"], ep["stem"]
     audio = one_file(AUDIO, "audio", "MP3, MP4 or WAV")
     pictures = [p for p in sorted((ROOT / "inbox").iterdir()) if p.suffix.lower() in PICTURE]
@@ -303,6 +312,8 @@ def replace(body, out):
              "so there are no two files with the same name.\n\n")
     delete = f"""## Step 3: Delete the old video (only after the new one is published)
 
+If you already uploaded the new video and deleted the old one, skip Steps 2 and 3.
+
 - In YouTube Studio, click **Content** on the left. There are now two videos with **{code}** in the title. The old one has the older date.
 - Point at the old one, click the three dots (**Options**), then **Delete forever**. Tick the box and click **Delete forever** again.
 - If the old one had **Problems** with times, make them again for the new one: the times have changed.
@@ -315,6 +326,43 @@ def replace(body, out):
 If you still hear the old version, wait 10 minutes and reload the page.
 
 {steps}""", encoding="utf-8")
+
+def delete(ep, body, out):
+    """Take an audio off the website for good."""
+    if not re.search(r"^- \[[xX]\]", body, re.M):
+        raise Problem("Please tick the box that says to delete it: click the three dots at the top right of the form, "
+                      "then **Edit**, tick the box, and click **Update comment**.")
+    code, stem, page = ep["code"], ep["stem"], ROOT / f"{ep['page']}.html"
+    t, n = re.subn(rf'^ *<li><a class="play" href="audio/{code}_.*?</li>\n', "", page.read_text(encoding="utf-8"), count=1, flags=re.M | re.S)
+    if n != 1:
+        raise RuntimeError(f"{code}: row not found in {page.name}")
+    if '<a class="play"' not in t:
+        raise Problem(f"{code} is the only audio in its category, so it can't be deleted here. Please ask Kokil.")
+    page.write_text(t, encoding="utf-8")
+    index = ROOT / "index.html"
+    t = re.sub(rf'\n\s*"{ep["page"]}\.html#{code}",?', "", index.read_text(encoding="utf-8"))
+    index.write_text(re.sub(r",(\s*\];)", r"\1", t), encoding="utf-8")  # the last one has no comma
+    for f in (ROOT / "audio" / f"{stem}.mp3", ROOT / "img" / f"{code}.jpg", ROOT / "img" / f"{code}_big.jpg"):
+        f.unlink(missing_ok=True)
+    share.update_all()  # also takes it off new.html
+    (out / "code").write_text(code)
+    (out / "stem").write_text(stem)
+    e = lambda s: html.escape(s, quote=False)
+    (out / "reply.md").write_text(f"""## Done: {code}, {e(ep['title'])}, is deleted from the website
+
+Within 10 minutes it is gone from {mv.SITE_URL}{ep['page']}.html
+
+## On YouTube
+
+1. Open https://studio.youtube.com and click **Content** on the left.
+2. Point at the video with **{code}** in its title. Click the three dots (**Options**), then **Delete forever**.
+3. Tick the box and click **Delete forever** again.
+
+## In Google Drive
+
+Delete **{stem}.mp4** from **02 Videos** and **{stem}.jpg** from **03 Thumbnails** in **{DRIVE}**.
+""", encoding="utf-8")
+
 
 if __name__ == "__main__":
     out = Path(sys.argv[2])

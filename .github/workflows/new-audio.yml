@@ -1,4 +1,4 @@
-# Runs when the "Add a new audio" form is sent, or "retry" is written under it.
+# Runs when the "Add a new audio", "Replace an audio" or "Delete an audio" form is sent, or "retry" is written under it.
 name: Add a new audio
 on:
   issues:
@@ -45,7 +45,9 @@ jobs:
           [ -f "$OUT/reply.md" ] || exit 0
           code=$(cat "$OUT/code"); stem=$(cat "$OUT/stem")
           gh release delete "$code" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$code" "$OUT/$stem.mp4" "$OUT/$stem.jpg" --title "$code: files for YouTube" --notes "Video and thumbnail, ready to upload to YouTube."
+          if [ -f "$OUT/$stem.mp4" ]; then  # not after deleting an audio
+            gh release create "$code" "$OUT/$stem.mp4" "$OUT/$stem.jpg" --title "$code: files for YouTube" --notes "Video and thumbnail, ready to upload to YouTube."
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A audio img inbox listen roman.js '*.html'

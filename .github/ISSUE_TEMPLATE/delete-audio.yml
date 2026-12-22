@@ -1,0 +1,18 @@
+name: Delete an audio
+description: Takes an audio off the website for good.
+title: "Delete audio"
+body:
+  - type: input
+    id: code
+    attributes:
+      label: Audio to delete
+      description: "Its code, such as P05. It is at the end of the video's title on YouTube."
+    validations:
+      required: true
+  - type: checkboxes
+    id: sure
+    attributes:
+      label: Are you sure?
+      options:
+        - label: Yes, delete this audio from the website forever.
+          required: true
