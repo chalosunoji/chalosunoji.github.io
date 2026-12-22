@@ -1,0 +1,17 @@
+name: Replace an audio
+description: Puts a new version of an audio on the website, with the same title, and makes its new YouTube video.
+title: "Replace audio"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **First** upload the new audio here: [open the upload page](https://github.com/chalosunoji/chalosunoji.github.io/upload/main/inbox). It can be an MP3, or an MP4 video: only its sound is used. A new picture is optional: upload one only if the picture should change too. Then fill in this form.
+
+        The title and question stay the same. To change those, please tell Kokil.
+  - type: input
+    id: code
+    attributes:
+      label: Audio to replace
+      description: "Its code, such as P05. It is at the end of the video's title on YouTube."
+    validations:
+      required: true

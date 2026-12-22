@@ -90,8 +90,76 @@ def sub1(pattern, new, text):
     return text
 
 
+def youtube_steps(stem, code, ep, text, drive_extra="", publish_extra=""):
+    """The reply's Google Drive and YouTube steps, with the title and description to copy."""
+    files = f"{REPO}/releases/download/{code}"
+    yt_title = re.search(r"TITLE\n(.*)", text)[1]
+    description = text.split("DESCRIPTION\n", 1)[1].strip()
+    return f"""## Step 1: Save the two files in Google Drive
+
+{drive_extra}1. Download the video: [{stem}.mp4]({files}/{stem}.mp4)
+2. Download the thumbnail picture: [{stem}.jpg]({files}/{stem}.jpg)
+3. Open https://drive.google.com and go to **{DRIVE}**.
+4. Put the video in the folder **02 Videos**. (Drag it in, or click **New**, then **File upload**.)
+5. Put the thumbnail in the folder **03 Thumbnails**.
+
+## Step 2: Upload to YouTube
+
+1. Open https://studio.youtube.com. At the top right, check that the channel is **Chalo Suno Ji**.
+2. Click **Create** (top right), then **Upload videos**, then **Select files**. Choose the video **{stem}.mp4**.
+
+**Page 1: Details**
+
+3. **Title (required):** YouTube puts the file name here. Delete it all. Then copy the **Title** from the bottom of this page (the copy button is at the right of the grey box) and paste it here.
+4. **Description:** copy the **Description** from the bottom of this page and paste it here.
+5. **Thumbnail:** click **Upload file** and choose **{stem}.jpg**.
+6. **Playlists:** click it, tick **{ep['category']}**, then click **Done**.
+7. **Audience:** choose **{AUDIENCE}**.
+8. Click **Show more**. **AI use:** choose **No**. **Category:** choose **Education**, and **Type:** **Concept overview**. Leave **Problems** empty, or see the end of this page.
+9. Click **Next**.
+
+**Page 2: Video elements.** Change nothing. Click **Next**.
+
+**Page 3: Checks.** Wait for "No issues found". Click **Next**.
+
+**Page 4: Visibility**
+
+10. Choose **Public**, then click **Publish**. If YouTube says the video is still processing, click **Publish anyway**.
+11. Tell Kokil that the video is up. The website then gets its YouTube button.
+
+{publish_extra}**Title**
+
+```
+{yt_title}
+```
+
+**Description**
+
+```
+{description}
+```
+
+<details><summary><b>Optional: questions with times (Problems)</b></summary>
+
+Do this after publishing.
+
+1. Open the video on YouTube. Under it, click **...more**, then **Show transcript**. Select all of the transcript and copy it.
+2. Open https://gemini.google.com or ChatGPT. Paste this request, then the transcript:
+
+```
+{PROBLEMS_PROMPT}
+```
+
+3. In YouTube Studio, open the video, click **Show more**, and paste the answer into **Problems**. Click **Save**.
+</details>
+"""
+
+
 def main(event, out):
-    cat, title, title_en, line, line_en = answers(json.loads(Path(event).read_text(encoding="utf-8"))["issue"]["body"])
+    body = json.loads(Path(event).read_text(encoding="utf-8"))["issue"]["body"] or ""
+    if re.search(r"^### Audio to replace", body, re.M):
+        return replace(body, out)
+    cat, title, title_en, line, line_en = answers(body)
     letter, cat_page = CATEGORIES[cat]
     room = 100 - len(f" | Chalo Suno Ji | {letter}00")  # the YouTube title is the one in English letters
     if len(title_en) > room:
@@ -160,11 +228,8 @@ def main(event, out):
         raise RuntimeError("thumbnail failed")
     share.update_all(add=code)  # also puts it at the top of new.html
     text = mv.upload_text(ep)
-    yt_title = re.search(r"TITLE\n(.*)", text)[1]
-    description = text.split("DESCRIPTION\n", 1)[1].strip()
     audio.unlink()
     picture.unlink()
-    files = f"{REPO}/releases/download/{code}"
     (out / "code").write_text(code)
     (out / "stem").write_text(stem)
     (out / "reply.md").write_text(f"""## Done: {e(title)}
@@ -172,65 +237,84 @@ def main(event, out):
 **On the website:** {mv.SITE_URL}{cat_page}.html#{code}
 If the new audio is not there yet, try again in 10 minutes.
 
-## Step 1: Save the two files in Google Drive
+{youtube_steps(stem, code, ep, text)}""", encoding="utf-8")
 
-1. Download the video: [{stem}.mp4]({files}/{stem}.mp4)
-2. Download the thumbnail picture: [{stem}.jpg]({files}/{stem}.jpg)
-3. Open https://drive.google.com and go to **{DRIVE}**.
-4. Put the video in the folder **02 Videos**. (Drag it in, or click **New**, then **File upload**.)
-5. Put the thumbnail in the folder **03 Thumbnails**.
 
-## Step 2: Upload to YouTube
+def replace(body, out):
+    """A new version of an audio already on the website: same title, code and page."""
+    got = re.search(r"^### Audio to replace\s*\n(.*?)(?=^### |\Z)", body.replace("\r", ""), re.M | re.S)[1]
+    codes = set(re.findall(r"\b([A-Z]\d\d)\b", got.upper()))
+    mv.SITE = ROOT
+    eps = {ep["code"]: ep for ep in mv.episodes(None)}
+    if len(codes) != 1 or next(iter(codes)) not in eps:
+        raise Problem("Please write the code of the audio to replace, such as P05. "
+                      "It is at the end of the video's title on YouTube, and at the end of the audio's link on the website.")
+    ep = eps[codes.pop()]
+    code, stem = ep["code"], ep["stem"]
+    audio = one_file(AUDIO, "audio", "MP3, MP4 or WAV")
+    pictures = [p for p in sorted((ROOT / "inbox").iterdir()) if p.suffix.lower() in PICTURE]
+    if len(pictures) > 1:
+        raise Problem("There is more than one picture in the upload folder. Leave one, or none to keep the old picture.")
 
-1. Open https://studio.youtube.com. At the top right, check that the channel is **Chalo Suno Ji**.
-2. Click **Create** (top right), then **Upload videos**, then **Select files**. Choose the video **{stem}.mp4**.
+    work = out / "work"
+    (work / "y" / "art").mkdir(parents=True)
+    mp3 = work / "site.mp3"
+    if not ffmpeg("-i", audio, "-map", "0:a:0", "-ac", "1", "-b:a", "64k", "-map_metadata", "-1",
+                  "-metadata", f"title={ep['title']}", "-metadata", "artist=चलो सुनो जी", mp3):
+        raise Problem(f"The audio could not be opened: {audio.name}. If it is a video, check that it has sound. Or upload it again as an MP3.")
+    square = lambda n: f"scale={n}:{n}:force_original_aspect_ratio=increase,crop={n}:{n}"
+    if pictures:
+        if not (ffmpeg("-i", pictures[0], "-frames:v", "1", "-vf", square(240), "-q:v", "4", work / "site.jpg")
+                and ffmpeg("-i", pictures[0], "-frames:v", "1", "-vf", square(600), "-q:v", "5", work / "big.jpg")
+                and ffmpeg("-i", pictures[0], "-frames:v", "1", work / "y" / "art" / f"{code}.png")):
+            raise Problem(f"The picture could not be opened: {pictures[0].name}. Please upload it again as a PNG or JPG.")
+    else:
+        shutil.copy(ROOT / "img" / f"{code}_big.jpg", work / "y" / "art" / f"{code}.jpg")  # the old picture
 
-**Page 1: Details**
+    # The row: new size, and no YouTube button until the new video is up.
+    page = ROOT / f"{ep['page']}.html"
+    mb = max(1, round(mp3.stat().st_size / 1e6))
+    text, n = re.subn(rf'(<a class="play" href="audio/{code}_[^"]*") data-mb="\d+"(?: data-youtube="[^"]*")?',
+                      lambda m: f'{m[1]} data-mb="{mb}"', page.read_text(encoding="utf-8"))
+    if n != 1:
+        raise RuntimeError(f"{code}: row not found in {page.name}")
+    page.write_text(text, encoding="utf-8")
+    shutil.copy(mp3, ROOT / "audio" / f"{stem}.mp3")
+    if pictures:
+        shutil.copy(work / "site.jpg", ROOT / "img" / f"{code}.jpg")
+        shutil.copy(work / "big.jpg", ROOT / "img" / f"{code}_big.jpg")
+    share.update_all()  # new.html copies the row
 
-3. **Title (required):** YouTube puts the file name here. Delete it all. Then copy the **Title** from the bottom of this page (the copy button is at the right of the grey box) and paste it here.
-4. **Description:** copy the **Description** from the bottom of this page and paste it here.
-5. **Thumbnail:** click **Upload file** and choose **{stem}.jpg**.
-6. **Playlists:** click it, tick **{ep['category']}**, then click **Done**.
-7. **Audience:** choose **{AUDIENCE}**.
-8. Click **Show more**. **AI use:** choose **No**. **Category:** choose **Education**, and **Type:** **Concept overview**. Leave **Problems** empty, or see the end of this page.
-9. Click **Next**.
+    shutil.copy(Path(mv.__file__).parent / "logo_white.png", work / "y")
+    shutil.copy(audio, work / f"{code}.mp3")
+    mv.HERE, mv.SITE = (work / "y").resolve(), ROOT
+    card = (work / "y" / "card.png").resolve()
+    mv.make_card(ep, card)
+    mv.make_video(ep, card, out / f"{stem}.mp4")
+    if not ffmpeg("-i", card, "-q:v", "3", out / f"{stem}.jpg"):
+        raise RuntimeError("thumbnail failed")
+    audio.unlink()
+    for p in pictures:
+        p.unlink()
+    (out / "code").write_text(code)
+    (out / "stem").write_text(stem)
+    e = lambda s: html.escape(s, quote=False)
+    drive = (f"First delete the old **{stem}.mp4** from **02 Videos** and the old **{stem}.jpg** from **03 Thumbnails**, "
+             "so there are no two files with the same name.\n\n")
+    delete = f"""## Step 3: Delete the old video (only after the new one is published)
 
-**Page 2: Video elements.** Change nothing. Click **Next**.
+- In YouTube Studio, click **Content** on the left. There are now two videos with **{code}** in the title. The old one has the older date.
+- Point at the old one, click the three dots (**Options**), then **Delete forever**. Tick the box and click **Delete forever** again.
+- If the old one had **Problems** with times, make them again for the new one: the times have changed.
 
-**Page 3: Checks.** Wait for "No issues found". Click **Next**.
+"""
+    steps = youtube_steps(stem, code, ep, mv.upload_text(ep), drive_extra=drive, publish_extra=delete)
+    (out / "reply.md").write_text(f"""## Done: new version of {code}, {e(ep['title'])}
 
-**Page 4: Visibility**
+**On the website:** {mv.SITE_URL}{ep['page']}.html#{code}
+If you still hear the old version, wait 10 minutes and reload the page.
 
-10. Choose **Public**, then click **Publish**. If YouTube says the video is still processing, click **Publish anyway**.
-11. Tell Kokil that the video is up. The website then gets its YouTube button.
-
-**Title**
-
-```
-{yt_title}
-```
-
-**Description**
-
-```
-{description}
-```
-
-<details><summary><b>Optional: questions with times (Problems)</b></summary>
-
-Do this after publishing.
-
-1. Open the video on YouTube. Under it, click **...more**, then **Show transcript**. Select all of the transcript and copy it.
-2. Open https://gemini.google.com or ChatGPT. Paste this request, then the transcript:
-
-```
-{PROBLEMS_PROMPT}
-```
-
-3. In YouTube Studio, open the video, click **Show more**, and paste the answer into **Problems**. Click **Save**.
-</details>
-""", encoding="utf-8")
-
+{steps}""", encoding="utf-8")
 
 if __name__ == "__main__":
     out = Path(sys.argv[2])
