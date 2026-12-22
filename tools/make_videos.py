@@ -123,7 +123,10 @@ def roman_title(title):
 
 
 def upload_text(ep):
-    title = f"{ep['title']} | चलो सुनो जी Chalo Suno Ji | {ep['code']}"
+    # The title is in Roman Hindi; the Hindi-script title is the description's first line.
+    # The code stays at the end of the title: 4_add_youtube_links.py --find looks for it.
+    hindi = f"{ep['title']} | चलो सुनो जी Chalo Suno Ji | {ep['code']}"
+    title = f"{roman_title(ep['title'])} | Chalo Suno Ji | {ep['code']}"
     if len(title) > 100:
         sys.exit(f"{ep['code']}: YouTube title is over 100 characters")
     link = f"सुनो या डाउनलोड करो: {SITE_URL}{ep['page']}.html#{ep['code']}\n\n" if SITE_URL else ""
@@ -135,6 +138,8 @@ PLAYLIST
 {ep['category']}
 
 DESCRIPTION
+{hindi}
+
 {roman_title(ep['title'])}
 
 {ep['teaser']}

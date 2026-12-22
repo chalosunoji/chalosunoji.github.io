@@ -93,9 +93,9 @@ def sub1(pattern, new, text):
 def main(event, out):
     cat, title, title_en, line, line_en = answers(json.loads(Path(event).read_text(encoding="utf-8"))["issue"]["body"])
     letter, cat_page = CATEGORIES[cat]
-    room = 100 - len(f" | चलो सुनो जी Chalo Suno Ji | {letter}00")
-    if len(title) > room:
-        raise Problem(f"The Hindi title is too long for YouTube. It has {len(title)} characters and can have {room}.")
+    room = 100 - len(f" | Chalo Suno Ji | {letter}00")  # the YouTube title is the one in English letters
+    if len(title_en) > room:
+        raise Problem(f"The title in English letters is too long for YouTube. It has {len(title_en)} characters and can have {room}.")
     audio = one_file(AUDIO, "audio", "MP3, MP4 or WAV")
     picture = one_file(PICTURE, "picture", "PNG or JPG")
 
