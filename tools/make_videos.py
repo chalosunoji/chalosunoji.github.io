@@ -21,8 +21,8 @@ from pathlib import Path
 # make_videos.py --no-video
 SITE_URL = "https://chalosunoji.github.io/"
 
-DISCLAIMER_HI = "ऑडियो NotebookLM से, और लिखी बातें व चित्र AI ऐप्स से बने हैं। इनमें ग़लतियाँ हो सकती हैं।"
-DISCLAIMER_EN = "Audio by NotebookLM. Text and images by AI apps. There may be errors."
+DISCLAIMER_HI = "ऑडियो, लिखी बातें और चित्र AI ऐप्स से बने हैं। इनमें ग़लतियाँ हो सकती हैं।"
+DISCLAIMER_EN = "Audio, text and images by AI apps. There may be errors."
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent / "website"
@@ -95,7 +95,8 @@ def make_card(ep, out):
 
 
 def make_video(ep, card, out):
-    found = sorted(HERE.parent.glob(f"{ep['code']}*.mp3"))  # full-quality original
+    # full-quality original: in "audios" on Kokil's Mac, beside the work folder on GitHub
+    found = sorted(p for d in (HERE.parent / "audios", HERE.parent) for p in d.glob(f"{ep['code']}*.mp3"))
     if len(found) != 1:
         sys.exit(f"Expected one original audio starting {ep['code']}, found {len(found)}")
     audio = found[0]
