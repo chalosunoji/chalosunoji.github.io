@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth Sciences | चलो सुनो जी</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chalo Suno Ji">
+<meta property="og:title" content="Earth Sciences | Chalo Suno Ji">
+<meta property="og:description" content="Patthar dharti ki kahani kaise sunaate hain? Hawa, paani aur mitti ko kaise bachayein? Aathvin kaksha se, Hindi mein Earth Sciences ka course!">
+<meta property="og:url" content="https://chalosunoji.github.io/earth.html">
+<meta property="og:image" content="https://chalosunoji.github.io/img/earth.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" lang="en">Skip to content</a>
+<div class="wrap">
+  <div class="top">
+    <p class="site-name"><a href="index.html"><picture><source srcset="img/logo-white.png" media="(prefers-color-scheme: dark)"><img src="img/logo-navy.png" width="602" height="144" alt=""></picture><span class="sr">चलो सुनो जी</span></a></p>
+    <button id="script-switch" class="switch" type="button" lang="en" hidden>Hindi in English letters</button>
+  </div>
+  <nav aria-label="आप यहाँ हैं" class="crumbs"><a href="index.html" lang="en">Home</a></nav>
+
+  <main id="main" class="category">
+    <h1><span lang="en">Earth Sciences</span></h1>
+    <p class="lead">आठवीं कक्षा और उससे बड़े बच्चों के लिए। पाठ एक-एक करके, क्रम से सुनो।</p>
+    <div id="player" class="player" hidden>
+      <img id="picture" class="cover" width="600" height="600" alt="">
+      <div class="bar">
+        <h2 id="now"></h2>
+        <audio controls controlslist="nodownload" preload="none" aria-labelledby="now"></audio>
+      </div>
+      <div class="more">
+        <p id="about"></p>
+        <div class="actions">
+          <a id="download" class="btn" href="" download>डाउनलोड करो<span id="size"></span></a>
+          <a id="youtube" class="yt" href="" rel="noopener" hidden aria-label="यूट्यूब पर सुनो"><img src="img/youtube.svg" width="44" height="44" alt=""></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="list">
+      <div class="list-top">
+        <h2 id="all">सारे पाठ</h2>
+        <a class="wa" href="https://wa.me/?text=%F0%9F%8E%A7%20%2AEarth%20Sciences%2A%0APatthar%20dharti%20ki%20kahani%20kaise%20sunaate%20hain%3F%20Hawa%2C%20paani%20aur%20mitti%20ko%20kaise%20bachayein%3F%20Aathvin%20kaksha%20se%2C%20Hindi%20mein%20Earth%20Sciences%20ka%20course%21%0A%0AMazedaar%20Hindi%20audio%2C%20bilkul%20muft%3A%0A%0A%0A%E2%96%B6%EF%B8%8F%20Yahan%20suno%3A%20https%3A//chalosunoji.github.io/earth.html%3Fref%3Dwhatsapp" target="_blank" rel="noopener" aria-label="WhatsApp पर भेजो"><img src="img/whatsapp.svg" width="32" height="32" alt=""></a>
+      </div>
+      <ul class="playlist" aria-labelledby="all">
+      </ul>
+    </div>
+
+    <h2>धन्यवाद</h2>
+    <p>ये पाठ जिस लेख पर आधारित हैं, उसे डॉ. ओ. एन. भार्गव ने जाँचा है।</p>
+    <p lang="en">The article these lessons are based on was validated by Dr O. N. Bhargava, FNA: Honorary Professor, Geology Department, Panjab University, Chandigarh; INSA Senior Scientist; formerly Visiting Professor, Vienna University.</p>
+  </main>
+
+  <nav class="cats" aria-labelledby="cats">
+    <h2 id="cats">सुनो और सोचो</h2>
+    <ul class="doors">
+      <li><a class="d-new" href="new.html">नए ऑडियो</a></li>
+      <li><a class="d-planet" href="planet.html">धरती के राज़</a></li>
+      <li><a class="d-body" href="body.html">शरीर और दिमाग़ की दुनिया</a></li>
+      <li><a class="d-env" href="environment.html">प्रकृति और हम</a></li>
+      <li><a class="d-wonder" href="wonders.html">हैरान करने वाले बड़े सवाल</a></li>
+    </ul>
+  </nav>
+
+  <nav aria-labelledby="courses" class="cats courses" hidden>
+    <h2 id="courses" lang="en">Courses</h2>
+    <ul class="doors">
+      <li><a class="d-earth" href="earth.html" aria-current="page" lang="en">Earth Sciences</a></li>
+    </ul>
+  </nav>
+
+  <footer lang="en">
+    <p>The audios, text and images were made with AI apps. They may contain errors.</p>
+  </footer>
+</div>
+<script src="roman.js"></script>
+<script src="player.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>

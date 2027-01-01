@@ -21,6 +21,7 @@ DESCRIPTION = {
     "body": "Kya aankhon ke bina bhi duniya dekhi ja sakti hai? Jo dikhta hai, kya wahi sach hai? Chalo, apne dimag ke raaz kholein!",
     "environment": "Janwar aisa kya jaante hain jo hum nahin jaante? Plastic hamare khoon tak kaise pahuncha? Chalo, suno aur socho!",
     "wonders": "Kya laal seb sach mein laal hai? Kya dimag waqt mein aage-peeche ja sakta hai? Chalo, bade sawaal poochhein!",
+    "earth": "Patthar dharti ki kahani kaise sunaate hain? Hawa, paani aur mitti ko kaise bachayein? Aathvin kaksha se, Hindi mein Earth Sciences ka course!",
     "new": "Chalo Suno Ji ke sabse naye audio! Suno aur socho.",
 }
 NEWEST = 6  # how many audios new.html keeps
@@ -40,10 +41,10 @@ def newest(add=None):
     path = ROOT / "new.html"
     t = path.read_text(encoding="utf-8")
     codes = re.findall(r'<a class="play" href="audio/([A-Z]\d\d)_', t)
-    if add:
+    if add and not any(mv.PAGES[p] == add[0] for p in mv.COURSES):
         codes = [add] + [c for c in codes if c != add]
     rows = {}
-    for page in mv.PAGES:
+    for page in [p for p in mv.PAGES if p not in mv.COURSES]:
         for row in re.findall(r'^ *<li><a class="play".*?</li>\n', (ROOT / f"{page}.html").read_text(encoding="utf-8"), re.S | re.M):
             rows[re.search(r'href="audio/([A-Z]\d\d)_', row)[1]] = row
     codes = [c for c in codes if c in rows][:NEWEST]
@@ -82,7 +83,7 @@ def update(path, eps, new=None):
                 + f"\n\n▶️ Yahan suno: {link}?ref=whatsapp")
     else:
         mine = new if path.stem == "new" else [e for e in eps if e["page"] == path.stem]
-        category = mv.roman_title(re.search(r"<h1>(.*?)</h1>", t)[1])
+        category = mv.roman_title(mv.grab(r"<h1>(.*?)</h1>", t, f"title of {path.name}"))
         link, picture, head, about = f"{mv.SITE_URL}{path.name}", f"img/{path.stem}.jpg", f"{category} | Chalo Suno Ji", DESCRIPTION[path.stem]
         text = message(path.stem, category, [mv.roman_title(e["title"]) for e in mine], link + "?ref=whatsapp")
     if not (ROOT / picture).exists():
@@ -93,6 +94,11 @@ def update(path, eps, new=None):
     t, n = re.subn(r'(<a class="wa" href=")[^"]*', lambda m: m[1] + "https://wa.me/?text=" + quote(text), t)
     if n != 1:
         raise RuntimeError(f"WhatsApp button not found in {path.name}")
+    # The Courses section is hidden until a course has a lesson.
+    hide = "" if any(e["page"] in mv.COURSES for e in eps) else " hidden"
+    t, n = re.subn(r'(<(?:div|nav)[^>]* class="(?:cats )?courses")(?: hidden)?>', lambda m: m[1] + hide + ">", t)
+    if n != 1:
+        raise RuntimeError(f"Courses section not found in {path.name}")
     path.write_text(t, encoding="utf-8")
 
 

@@ -10,12 +10,13 @@ body:
     id: category
     attributes:
       label: Category
-      description: It is also put at the top of "Naye audio" by itself.
+      description: It is also put at the top of "Naye audio" by itself. Earth Sciences is a course: add its lessons in order, one at a time.
       options:
         - Dharti ke raaz
         - Shareer aur dimag ki duniya
         - Prakriti aur hum
         - Hairaan karne wale bade sawaal
+        - Earth Sciences
     validations:
       required: true
   - type: input
@@ -46,3 +47,8 @@ body:
       description: "The same question. Example: Plastic hamare shareer ke andar kaise pahuncha?"
     validations:
       required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Text for the YouTube description
+      description: "Only for a course lesson: paste the text from its 2_website_form.txt. For other audios leave this empty."

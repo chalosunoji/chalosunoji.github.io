@@ -29,8 +29,11 @@ SITE = HERE.parent / "website"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 FFMPEG = os.environ.get("FFMPEG") or shutil.which("ffmpeg")
 # One playlist each, and the letter of new codes on it. wonders.html also has the old T01 and L01.
-PAGES = {"planet": "P", "body": "B", "environment": "E", "wonders": "W"}
-COLOURS = {"P": "#4fc3a1", "B": "#ff8a80", "E": "#9ccc65", "T": "#b39ddb", "L": "#ffb74d", "W": "#64b5f6"}
+PAGES = {"planet": "P", "body": "B", "environment": "E", "wonders": "W", "earth": "G"}
+# Courses: lessons in order, for Class 8 and up. Not in "Naye audio" or the home page's random pick,
+# and hidden on the website until the first lesson is added.
+COURSES = {"earth"}
+COLOURS = {"P": "#4fc3a1", "B": "#ff8a80", "E": "#9ccc65", "T": "#b39ddb", "L": "#ffb74d", "W": "#64b5f6", "G": "#d7a86e"}
 
 CARD = """<!DOCTYPE html><html lang="hi"><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
@@ -76,10 +79,15 @@ def make_card(ep, out):
     found = [p for ext in ("png", "jpg", "jpeg", "webp", "svg") for p in [HERE / "art" / f"{ep['code']}.{ext}"] if p.exists()]
     if not found:
         sys.exit(f"Missing picture: art/{ep['code']}.svg (or .png / .jpg)")
-    size = 124 if len(ep["title"]) <= 27 else 108
+    category, title = ep["category"], ep["title"]
+    lesson = re.match(re.escape(category) + r" \d+(?=: )", title)  # "Earth Sciences 2: ...": the number goes in the small heading
+    if lesson:
+        category, title = lesson[0], title[lesson.end() + 2:]
+    n = len(title)
+    size = 124 if n <= 27 else 108 if n <= 45 else 88
     page = CARD
     for k, v in {"COLOUR": COLOURS.get(ep["group"], "#ffc145"), "SIZE": str(size), "ART": found[0].as_uri(), "LOGO": (HERE / "logo_white.png").as_uri(),
-                 "CATEGORY": html.escape(ep["category"]), "TITLE": html.escape(ep["title"]),
+                 "CATEGORY": html.escape(category), "TITLE": html.escape(title),
                  "DISC_HI": DISCLAIMER_HI, "DISC_EN": DISCLAIMER_EN}.items():
         page = page.replace(k, v)
     out.unlink(missing_ok=True)
@@ -115,7 +123,9 @@ def make_video(ep, card, out):
 
 
 def roman_title(title):
-    """The Roman Hindi title, from the website's roman.js."""
+    """The Roman Hindi title, from the website's roman.js. A title in English, like "Earth Sciences", stays as it is."""
+    if not re.search(r"[\u0900-\u097F]", title):
+        return title
     pairs = dict(re.findall(r'^\s*"(.+?)": "(.+?)",?$', (SITE / "roman.js").read_text(encoding="utf-8"), re.M))
     roman = pairs.get(title) or (pairs.get(title.rstrip("?"), "") + "?" if title.endswith("?") else "")
     if len(roman) < 2:
@@ -130,6 +140,8 @@ def upload_text(ep):
     title = f"{roman_title(ep['title'])} | Chalo Suno Ji | {ep['code']}"
     if len(title) > 100:
         sys.exit(f"{ep['code']}: YouTube title is over 100 characters")
+    notes = SITE / "notes" / f"{ep['code']}.txt"  # a lesson's own description, with its credit and references
+    about = notes.read_text(encoding="utf-8").strip() if notes.exists() else ep["teaser"]
     link = f"सुनो या डाउनलोड करो: {SITE_URL}{ep['page']}.html#{ep['code']}\n\n" if SITE_URL else ""
     return f"""===== {ep['stem']}.mp4 =====
 TITLE
@@ -143,7 +155,7 @@ DESCRIPTION
 
 {roman_title(ep['title'])}
 
-{ep['teaser']}
+{about}
 
 {link}सबके लिए मुफ़्त। केवल ऑडियो, वीडियो में एक स्थिर चित्र है।
 

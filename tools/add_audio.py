@@ -22,14 +22,17 @@ PICTURE = {".png", ".jpg", ".jpeg", ".webp"}
 CATEGORIES = {
     "Dharti ke raaz": ("P", "planet"), "Shareer aur dimag ki duniya": ("B", "body"),
     "Prakriti aur hum": ("E", "environment"), "Hairaan karne wale bade sawaal": ("W", "wonders"),
+    "Earth Sciences": ("G", "earth"),  # a course: see COURSES in make_videos.py
 }
 OLD_CATEGORIES = {"Waqt ka khel", "Zindagi ke sawaal", "Hairaan karne wale sawaal"}  # merged into the last one
 LABELS = ["Category", "Title in Hindi", "Title in English letters",
           "One-line question in Hindi", "One-line question in English letters"]
+NOTES = "Text for the YouTube description"  # optional, kept in notes/CODE.txt
 HINDI = re.compile(r"[\u0900-\u097F]")
 # For the reply's YouTube steps
 DRIVE = "My Drive > BS NOTEBOOK 8.10.26 > Youtube upload"
 AUDIENCE = "Yes, it's made for kids"
+COURSE_AUDIENCE = "No, it's not made for kids"  # courses are for Class 8 and up, age 13+
 PROBLEMS_PROMPT = ("This is a transcript of a Hindi audio for children aged 10 and up. Pick 6 to 10 questions it answers. "
                    "Write each on its own line as the time the answer starts, then the question in simple Roman Hindi, "
                    "like: 1:17 Patta hara kyon dikhta hai? Use only times that appear in the transcript. "
@@ -65,6 +68,20 @@ def answers(body):
         elif not HINDI.search(hi):
             raise Problem(f"The Hindi {what} is not in Hindi script.")
     return [cat] + pairs
+
+
+def notes(body, course):
+    """The optional text for the YouTube description. A lesson needs it, for its credit and references."""
+    got = re.search(rf"^### {NOTES}\s*\n(.*)\Z", body.replace("\r", ""), re.M | re.S)
+    text = unicodedata.normalize("NFC", re.sub(r"[<>`]", "", got[1])).strip() if got else ""
+    if text == "_No response_":
+        text = ""
+    if course and not text:
+        raise Problem(f'"{NOTES}" is empty. A lesson needs it, for the thank-you and the references. '
+                      "Please edit the form and paste it from the lesson's **2_website_form.txt**.")
+    if len(text) > 4000:
+        raise Problem(f'"{NOTES}" is too long. It has {len(text)} characters and can have 4000.')
+    return text
 
 
 def one_file(kinds, what, example):
@@ -114,9 +131,9 @@ def youtube_steps(stem, code, ep, text, drive_extra="", publish_extra=""):
 3. **Title (required):** YouTube puts the file name here. Delete it all. Then copy the **Title** from the bottom of this page (the copy button is at the right of the grey box) and paste it here.
 4. **Description:** copy the **Description** from the bottom of this page and paste it here.
 5. **Thumbnail:** click **Upload file** and choose **{stem}.jpg**.
-6. **Playlists:** click it, tick **{ep['category']}**, then click **Done**.
-7. **Audience:** choose **{AUDIENCE}**.
-8. Click **Show more**. **AI use:** choose **No**. **Category:** choose **Education**, and **Type:** **Concept overview**. Leave **Problems** empty, or see the end of this page.
+6. **Playlists:** click it, tick **{ep['category']}** (if it is not there, click **New playlist** and make it), then click **Done**.
+7. **Audience:** choose **{COURSE_AUDIENCE if ep["page"] in mv.COURSES else AUDIENCE}**.
+8. Click **Show more**. **AI use:** choose **{'Yes' if ep['page'] in mv.COURSES else 'No'}**. **Category:** choose **Education**, and **Type:** **Concept overview**. Leave **Problems** empty, or see the end of this page.
 9. Click **Next**.
 
 **Page 2: Video elements.** Change nothing. Click **Next**.
@@ -179,6 +196,8 @@ def main(event, out):
         return delete(which_audio(body, comment, "Audio to delete", "deleted"), body, out)
     cat, title, title_en, line, line_en = answers(body)
     letter, cat_page = CATEGORIES[cat]
+    course = cat_page in mv.COURSES
+    about = notes(body, course)
     room = 100 - len(f" | Chalo Suno Ji | {letter}00")  # the YouTube title is the one in English letters
     if len(title_en) > room:
         raise Problem(f"The title in English letters is too long for YouTube. It has {len(title_en)} characters and can have {room}.")
@@ -221,7 +240,9 @@ def main(event, out):
     cat_text, n = re.subn(r'(<ul class="playlist".*?)( *</ul>)', lambda m: m[1] + row + m[2], cat_file.read_text(encoding="utf-8"), count=1, flags=re.S)
     if n != 1:
         raise RuntimeError("category page layout has changed")
-    index_text = sub1(r'"\s*\];', f'",\n    "{cat_page}.html#{code}"\n  ];', index.read_text(encoding="utf-8"))
+    index_text = index.read_text(encoding="utf-8")
+    if not course:  # lessons are in order, so none is picked at random
+        index_text = sub1(r'"\s*\];', f'",\n    "{cat_page}.html#{code}"\n  ];', index_text)
     roman_text = roman.read_text(encoding="utf-8")
     known = {unicodedata.normalize("NFC", k) for k in re.findall(r'^\s*"(.+?)": "', roman_text, re.M)}
     add = "".join(f',\n    "{h}": "{r}"' for h, r in {title: title_en, line: line_en}.items() if h not in known)
@@ -233,6 +254,8 @@ def main(event, out):
     shutil.copy(mp3, ROOT / "audio" / f"{stem}.mp3")
     shutil.copy(thumb, ROOT / "img" / f"{code}.jpg")
     shutil.copy(big, ROOT / "img" / f"{code}_big.jpg")
+    if about:
+        (ROOT / "notes" / f"{code}.txt").write_text(about + "\n", encoding="utf-8")
 
     # The video, from the same script that made the first ones.
     shutil.copy(Path(mv.__file__).parent / "logo_white.png", work / "y")
@@ -343,7 +366,7 @@ def delete(ep, body, out):
     index = ROOT / "index.html"
     t = re.sub(rf'\n\s*"{ep["page"]}\.html#{code}",?', "", index.read_text(encoding="utf-8"))
     index.write_text(re.sub(r",(\s*\];)", r"\1", t), encoding="utf-8")  # the last one has no comma
-    for f in (ROOT / "audio" / f"{stem}.mp3", ROOT / "img" / f"{code}.jpg", ROOT / "img" / f"{code}_big.jpg"):
+    for f in (ROOT / "audio" / f"{stem}.mp3", ROOT / "img" / f"{code}.jpg", ROOT / "img" / f"{code}_big.jpg", ROOT / "notes" / f"{code}.txt"):
         f.unlink(missing_ok=True)
     share.update_all()  # also takes it off new.html
     (out / "code").write_text(code)

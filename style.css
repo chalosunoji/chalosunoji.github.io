@@ -12,6 +12,7 @@
   --door-env: #9ccc65;
   --door-new: #ffc145;
   --door-wonder: #64b5f6;
+  --door-earth: #d7a86e;
 }
 @media (prefers-color-scheme: light) {
   :root {
@@ -27,6 +28,7 @@
     --door-env: #558b2f;
     --door-new: #b26a00;
     --door-wonder: #1565c0;
+    --door-earth: #8d5524;
   }
 }
 * { box-sizing: border-box; }
@@ -129,6 +131,7 @@ p { margin: 0 0 1rem; }
 .d-env { --c: var(--door-env); }
 .d-new { --c: var(--door-new); }
 .d-wonder { --c: var(--door-wonder); }
+.d-earth { --c: var(--door-earth); }
 
 /* Category menu at the end of every inner page */
 .cats { margin-top: 3rem; }
