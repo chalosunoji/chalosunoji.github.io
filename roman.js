@@ -8,6 +8,7 @@
     "चलो सुनो जी": "Chalo Suno Ji",
     "आप यहाँ हैं": "Aap yahan hain",
     "आज क्या सुनोगे?": "Aaj kya sunoge?",
+    "सुनो और सोचो": "Suno aur Socho",
     "नीचे से कुछ भी चुनो और सुनो।": "Neeche se kuch bhi chuno aur suno.",
     "कोई भी एक सुनाओ": "Koi bhi ek sunao",
     "सुनो:": "Suno:",
