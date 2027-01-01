@@ -75,7 +75,9 @@
     "प्लास्टिक का सफ़र और नया रास्ता": "Plastic Ka Safar Aur Naya Raasta",
     "प्लास्टिक संकट और हमारा रास्ता": "Plastic Sankat Aur Hamara Rasta",
     "रंग और छिपने का खेल": "Camouflage ka khel",
-    "बाघ नारंगी है, फिर भी घास में कैसे छिप जाता है?": "Baagh narangi hai, phir bhi ghaas mein kaise chhip jaata hai?"
+    "बाघ नारंगी है, फिर भी घास में कैसे छिप जाता है?": "Baagh narangi hai, phir bhi ghaas mein kaise chhip jaata hai?",
+    "छठी इंद्रिय: हमारी छिपी शक्तियाँ": "Chhathi indriya: hamari chhipi shaktiyan",
+    "क्या हमारी इंद्रियाँ सिर्फ़ पाँच हैं?": "Kya hamari indriyan sirf paanch hain?"
   };
   var map = {}, k;
   for (k in ROMAN) map[k.normalize("NFC")] = ROMAN[k];
